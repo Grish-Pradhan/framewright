@@ -78,30 +78,46 @@ function Label({ children }: { children: React.ReactNode }) {
 function ProjectRow({ project, onOpen }: { project: Project; onOpen(p: Project): void }) {
   const clips = clipCount(project);
   return (
-    <button
+    <tr
       onClick={() => onOpen(project)}
-      className="w-full flex items-center gap-4 px-4 py-3.5 text-left transition-colors hover:bg-panel-raised group"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen(project);
+        }
+      }}
+      className="cursor-pointer hover:bg-panel-raised/70 group outline-none focus-visible:bg-panel-raised"
       title={`Open "${project.name}"`}
     >
-      <span className="w-9 h-9 shrink-0 rounded-lg bg-panel-raised border border-line flex items-center justify-center text-text-dim transition-colors group-hover:text-accent group-hover:border-accent/40">
-        <Film size={15} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium truncate">{project.name}</span>
-        <span className="block text-[11px] text-text-dim mt-0.5 tabular-nums">
-          {fmtDuration(project.duration)} · {project.settings.aspectRatio} · {project.fps} fps ·{" "}
-          {clips} clip{clips === 1 ? "" : "s"} · {project.media.length} file
-          {project.media.length === 1 ? "" : "s"}
+      <td className="px-4 py-2.5 max-w-0">
+        <span className="flex items-center gap-2.5 min-w-0">
+          <Film size={14} className="text-text-dim shrink-0 group-hover:text-accent" />
+          <span className="truncate text-sm font-medium">{project.name}</span>
         </span>
-      </span>
-      <span className="text-[11px] text-text-dim tabular-nums shrink-0 hidden sm:block">
-        {relTime(project.updatedAt)}
-      </span>
-      <ArrowRight
-        size={14}
-        className="text-text-dim shrink-0 opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0"
-      />
-    </button>
+      </td>
+      <td className="px-3 py-2.5 text-right text-xs tabular-nums text-text-dim whitespace-nowrap">
+        {fmtDuration(project.duration)}
+      </td>
+      <td className="px-3 py-2.5 text-xs tabular-nums text-text-dim whitespace-nowrap hidden md:table-cell">
+        {project.settings.aspectRatio} · {project.fps} fps
+      </td>
+      <td className="px-3 py-2.5 text-right text-xs tabular-nums text-text-dim hidden lg:table-cell">
+        {clips}
+      </td>
+      <td className="px-3 py-2.5 text-right text-xs tabular-nums text-text-dim hidden xl:table-cell">
+        {project.media.length}
+      </td>
+      <td className="px-4 py-2.5 text-right whitespace-nowrap">
+        <span className="inline-flex items-center justify-end gap-2 text-[11px] text-text-dim tabular-nums">
+          {relTime(project.updatedAt)}
+          <ArrowRight
+            size={13}
+            className="opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0"
+          />
+        </span>
+      </td>
+    </tr>
   );
 }
 
@@ -243,7 +259,7 @@ export default function Dashboard() {
 
       {/* Scrollable body ------------------------------------------------- */}
       <main className="flex-1 min-h-0 overflow-y-auto">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-6">
+        <div className="mx-auto w-full max-w-[1720px] px-5 sm:px-6 lg:px-8 2xl:px-12 py-6">
           {/* Page toolbar ---------------------------------------------- */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
             <div className="flex items-baseline gap-3 min-w-0">
@@ -268,7 +284,7 @@ export default function Dashboard() {
             <p className="text-xs text-red-400 mt-3">Could not read projects: {projectError}</p>
           ) : null}
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] items-start pt-4">
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] items-start pt-4">
             <div className="space-y-5">
               {/* Continue editing ------------------------------------- */}
               {recent ? (
@@ -299,9 +315,6 @@ export default function Dashboard() {
 
               {/* Projects --------------------------------------------- */}
               <section>
-                <div className="flex items-center justify-between mb-2">
-                  <Label>All projects</Label>
-                </div>
 
               <div className="rounded-md border border-line bg-panel overflow-hidden">
                 {projects === null ? (
@@ -325,11 +338,27 @@ export default function Dashboard() {
                     </div>
                   </div>
                 ) : (
-                  <div className="divide-y divide-line">
-                    {projects.map((project) => (
-                      <ProjectRow key={project.id} project={project} onOpen={openEditor} />
-                    ))}
-                  </div>
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="border-b border-line bg-panel-raised/40 text-[10px] uppercase tracking-[0.14em] text-text-dim">
+                        <th className="px-4 py-2 font-semibold">Project</th>
+                        <th className="px-3 py-2 font-semibold text-right w-24">Duration</th>
+                        <th className="px-3 py-2 font-semibold hidden md:table-cell w-36">Format</th>
+                        <th className="px-3 py-2 font-semibold text-right hidden lg:table-cell w-20">
+                          Clips
+                        </th>
+                        <th className="px-3 py-2 font-semibold text-right hidden xl:table-cell w-20">
+                          Media
+                        </th>
+                        <th className="px-4 py-2 font-semibold text-right w-32">Modified</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {projects.map((project) => (
+                        <ProjectRow key={project.id} project={project} onOpen={openEditor} />
+                      ))}
+                    </tbody>
+                  </table>
                 )}
               </div>
             </section>

@@ -216,7 +216,7 @@ export default function CertificatesPage() {
   }
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="mx-auto w-full max-w-5xl space-y-4">
       <PageHeader
         title="Certificate Manager"
         subtitle="X.509 certificates bind a public key to an identity. This CA runs on your machine: certificates are cryptographically sound within this system, but they are NOT trusted by browsers or operating systems outside it."

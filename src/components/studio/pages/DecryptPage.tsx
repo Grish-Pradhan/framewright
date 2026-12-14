@@ -179,7 +179,7 @@ export default function DecryptPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="mx-auto w-full max-w-3xl space-y-4">
       <PageHeader
         title="Decrypt Video"
         subtitle="Opens .fwenc packages with your private key. Decryption refuses packages addressed to a different key, verifies the sender's signature, authenticates every chunk, and re-hashes the plaintext against the manifest before saving anything."

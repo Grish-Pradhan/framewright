@@ -216,7 +216,7 @@ export default function VaultPage() {
   /* ------------------------------------------------------------- render */
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="mx-auto w-full max-w-5xl space-y-4">
       {/* Header ---------------------------------------------------------- */}
       <div className="flex items-start justify-between gap-4 pb-4 border-b border-line">
         <div className="flex items-start gap-3">

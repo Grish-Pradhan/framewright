@@ -111,7 +111,7 @@ export default function SharingPage() {
   ];
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="mx-auto w-full max-w-5xl space-y-4">
       <PageHeader
         title="Secure Sharing"
         subtitle="Share videos as files plus their cryptographic packages. Nothing is uploaded to any third party — the packages travel however you deliver them."

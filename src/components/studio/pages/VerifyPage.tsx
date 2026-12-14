@@ -103,7 +103,7 @@ export default function VerifyPage() {
   const bothOk = local?.ok === true && server?.ok === true;
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="mx-auto w-full max-w-5xl space-y-4">
       <PageHeader
         title="Verify Video"
         subtitle="Select the video and its .fwsig package. Verification re-computes the hash of the actual file you provide — the package's own claim about the hash is never trusted."
