@@ -43,14 +43,14 @@ export default function VaultPage() {
         apiGet<{ keys: KeyPairRecord[] }>("/api/keys"),
         listVaultKeys(user.id).catch(() => [] as VaultKeyRecord[]),
         apiGet<{ certificates: CertificateDetails[] }>("/api/certificates"),
-        apiGet<{ videos: SignedVideoRecord[] }>("/api/signed-videos"),
-        apiGet<{ videos: EncryptedVideoRecord[] }>("/api/encrypted-videos"),
+        apiGet<{ signedVideos: SignedVideoRecord[] }>("/api/signed-videos"),
+        apiGet<{ encryptedVideos: EncryptedVideoRecord[] }>("/api/encrypted-videos?side=received"),
       ]);
-      setKeys(k.keys);
-      setVault(v);
-      setCertificates(c.certificates);
-      setSigned(s.videos);
-      setReceived(r.videos);
+      setKeys(k.keys ?? []);
+      setVault(v ?? []);
+      setCertificates(c.certificates ?? []);
+      setSigned(s.signedVideos ?? []);
+      setReceived(r.encryptedVideos ?? []);
       setLoaded(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
