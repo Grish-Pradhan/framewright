@@ -186,31 +186,32 @@ export default function Dashboard() {
     return projects.filter((p) => p.name.toLowerCase().includes(needle));
   }, [projects, filter]);
 
+  const recent = projects && projects.length > 0 ? projects[0] : null;
+
   /* ------------------------------------------------------------- render */
 
   return (
     <div className="h-full flex flex-col min-h-0">
       <AppHeader active="home" />
 
-      <main className="flex-1 min-h-0 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1680px] px-5 sm:px-6 lg:px-8 py-7">
+      <main className="flex-1 min-h-0 overflow-y-auto fw-workspace-bg">
+        <div className="mx-auto w-full max-w-[1680px] px-5 sm:px-6 lg:px-8 py-8">
           {/* Workspace header ------------------------------------------- */}
-          <div className="flex flex-wrap items-end justify-between gap-5 pb-5 border-b border-line">
+          <div className="flex flex-wrap items-end justify-between gap-6 pb-6 border-b border-line">
             <div className="min-w-0">
-              <p className="text-xs font-medium tracking-[0.06em] uppercase text-text-dim mb-2">Workspace</p>
-              <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-tight">Projects</h1>
-              <p className="text-[14px] text-text-dim mt-2 max-w-xl leading-relaxed">
-                Local video projects stored in this browser. Open one to edit, or create a new project.
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-text-dim mb-3">Workspace</p>
+              <h1 className="text-[36px] font-semibold tracking-[-0.025em] leading-[1.1]">Projects</h1>
+              <p className="text-[15px] text-text-dim mt-3 max-w-2xl leading-relaxed">
+                Local video projects stored in this browser. Open a project to edit, or start something new.
               </p>
-              <p className="text-xs text-text-dim mt-2 tabular-nums">
-                {projects === null
-                  ? "Reading local storage…"
-                  : `${projects.length} project${projects.length === 1 ? "" : "s"}`}
-                {storage !== null ? <span className="text-text-dim/70"> · {formatBytes(storage)} used</span> : null}
-              </p>
+              <div className="flex items-center gap-4 mt-4 text-[13px] text-text-dim tabular-nums">
+                <span>{projects === null ? "Reading local storage…" : `${projects.length} project${projects.length === 1 ? "" : "s"}`}</span>
+                {storage !== null ? <span className="text-text-dim/70">{formatBytes(storage)} used</span> : null}
+                <span className="text-text-dim/70">IndexedDB · local only</span>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 pb-1">
               <div className="relative">
                 <Search
                   size={14}
@@ -222,7 +223,7 @@ export default function Dashboard() {
                   onChange={(event) => setFilter(event.target.value)}
                   placeholder="Filter by name"
                   aria-label="Filter projects by name"
-                  className="h-[34px] w-[220px] pl-8 pr-8 bg-panel border border-line rounded text-[13px] text-text outline-none focus:border-accent placeholder:text-text-dim/60"
+                  className="h-[36px] w-[240px] pl-9 pr-8 bg-panel/80 border border-line rounded text-[13px] text-text outline-none focus:border-accent placeholder:text-text-dim/60"
                 />
                 {filter ? (
                   <button
@@ -248,7 +249,30 @@ export default function Dashboard() {
             </p>
           ) : null}
 
-          <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px] items-start">
+          {recent && !filter ? (
+            <button
+              type="button"
+              onClick={() => openEditor(recent)}
+              className="mt-6 w-full text-left group flex items-center gap-5 px-5 py-4 rounded border border-line bg-panel hover:border-line-strong transition-colors"
+            >
+              <span className="w-11 h-11 shrink-0 rounded bg-accent/12 border border-accent/25 flex items-center justify-center text-accent">
+                <Film size={20} aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-text-dim">Continue editing</span>
+                <span className="block text-[18px] font-semibold tracking-[-0.01em] mt-1 truncate">{recent.name}</span>
+                <span className="block text-[13px] text-text-dim mt-1 tabular-nums">
+                  {fmtDuration(recent.duration)} · {recent.settings.aspectRatio} · {recent.fps} fps · edited {relTime(recent.updatedAt)}
+                </span>
+              </span>
+              <span className="shrink-0 inline-flex items-center gap-2 text-[13px] font-medium text-accent">
+                Open project
+                <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </button>
+          ) : null}
+
+          <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px] items-start">
             {/* Project table ------------------------------------------ */}
             <section className="fw-panel rounded overflow-hidden" aria-label="Projects">
               {filtered === null ? (
