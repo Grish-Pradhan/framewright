@@ -30,6 +30,7 @@ works fully offline on Windows (developed and tested on Windows 11, Node v26).
 - [Algorithms (summary)](#algorithms-summary)
 - [Windows install & quick start](#windows-install--quick-start)
 - [Scripts](#scripts)
+- [Deploy for global sharing](#deploy-for-global-sharing)
 - [Testing](#testing)
 - [Security honesty notes](#security-honesty-notes)
 - [Extension guide](#extension-guide)
