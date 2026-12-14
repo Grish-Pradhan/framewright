@@ -38,15 +38,7 @@ export default function AuthGate() {
 
   return (
     <div className="h-full flex items-center justify-center overflow-y-auto py-8">
-      {/* ambient glow behind the card */}
-      <div
-        className="fixed inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(45% 35% at 50% 42%, rgba(139,92,246,0.16) 0%, rgba(245,184,75,0.05) 45%, transparent 70%)",
-        }}
-      />
-      <div className="w-[420px] max-w-[92vw] relative">
+      <div className="w-[420px] max-w-[92vw]">
         <button
           type="button"
           onClick={() => setView("home")}
@@ -56,9 +48,9 @@ export default function AuthGate() {
           <ArrowLeft size={13} />
           Dashboard
         </button>
-        <div className="flex items-center gap-3 mb-4 justify-center">
-          <div className="w-11 h-11 rounded-xl bg-accent/15 border border-accent/40 flex items-center justify-center shadow-lg shadow-accent/20">
-            <ShieldCheck size={22} className="text-accent" />
+        <div className="flex items-center gap-3 mb-5 justify-center">
+          <div className="w-10 h-10 rounded-md bg-accent/10 border border-accent/30 flex items-center justify-center">
+            <ShieldCheck size={20} className="text-accent" />
           </div>
           <div>
             <p className="font-display font-semibold text-base tracking-tight">Framewright Secure Studio</p>
@@ -70,7 +62,7 @@ export default function AuthGate() {
           {HIGHLIGHTS.map(({ icon: Icon, text }) => (
             <span
               key={text}
-              className="inline-flex items-center gap-1.5 text-[10px] text-text-dim px-2.5 py-1 rounded-full border border-line bg-panel-raised"
+              className="inline-flex items-center gap-1.5 text-[11px] text-text-dim px-2 py-1 rounded border border-line bg-panel-raised"
             >
               <Icon size={11} className="text-signal" />
               {text}

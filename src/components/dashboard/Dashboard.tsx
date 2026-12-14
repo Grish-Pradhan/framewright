@@ -243,71 +243,67 @@ export default function Dashboard() {
 
       {/* Scrollable body ------------------------------------------------- */}
       <main className="flex-1 min-h-0 overflow-y-auto">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8 space-y-8">
-          {/* Page head ------------------------------------------------- */}
-          <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-line">
-            <div>
-              <Label>Workspace</Label>
-              <h1 className="font-display text-2xl font-semibold tracking-tight mt-1.5">Dashboard</h1>
-              <p className="text-sm text-text-dim mt-1.5 max-w-lg leading-relaxed">
-                Edit, export and cryptographically protect video — entirely on this machine. Projects
-                live in this browser's IndexedDB; keys never leave it.
-              </p>
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-6">
+          {/* Page toolbar ---------------------------------------------- */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
+            <div className="flex items-baseline gap-3 min-w-0">
+              <h1 className="font-display text-[17px] font-semibold tracking-tight">Projects</h1>
+              <span className="text-xs text-text-dim tabular-nums">
+                {projects ? `${projects.length} in this browser` : "reading local storage…"}
+              </span>
             </div>
-            <Btn variant="primary" onClick={createProject}>
-              <Plus size={15} /> New project
-            </Btn>
+            <div className="flex items-center gap-3">
+              {storage !== null ? (
+                <span className="text-[11px] text-text-dim/80 tabular-nums hidden sm:inline">
+                  {formatBytes(storage)} used
+                </span>
+              ) : null}
+              <Btn variant="primary" onClick={createProject}>
+                <Plus size={15} /> New project
+              </Btn>
+            </div>
           </div>
 
           {projectError ? (
-            <p className="text-xs text-red-400">Could not read projects: {projectError}</p>
+            <p className="text-xs text-red-400 mt-3">Could not read projects: {projectError}</p>
           ) : null}
 
-          {/* Continue editing ------------------------------------------- */}
-          {recent ? (
-            <button
-              onClick={() => openEditor(recent)}
-              className="w-full flex items-center gap-5 rounded-xl border border-line bg-panel px-5 py-4 text-left transition-colors hover:border-accent/40 group"
-            >
-              <span className="w-11 h-11 shrink-0 rounded-lg bg-accent/10 border border-accent/30 flex items-center justify-center text-accent">
-                <Film size={20} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <Label>Continue editing</Label>
-                <span className="block font-display text-lg font-semibold tracking-tight mt-1 truncate">
-                  {recent.name}
-                </span>
-                <span className="block text-xs text-text-dim mt-1 tabular-nums">
-                  {fmtDuration(recent.duration)} · {recent.settings.aspectRatio} · edited{" "}
-                  {relTime(recent.updatedAt)}
-                </span>
-              </span>
-              <span className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-accent shrink-0">
-                Open project
-                <ArrowRight
-                  size={15}
-                  className="transition-transform group-hover:translate-x-0.5"
-                />
-              </span>
-            </button>
-          ) : null}
-
-          {/* Two columns: projects + security rail ---------------------- */}
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
-            {/* Projects ------------------------------------------------ */}
-            <section>
-              <div className="flex items-center justify-between mb-3">
-                <Label>
-                  Projects{projects ? ` · ${projects.length}` : ""}
-                </Label>
-                {storage !== null ? (
-                  <span className="text-[11px] text-text-dim/70 tabular-nums">
-                    IndexedDB · {formatBytes(storage)} used
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] items-start pt-4">
+            <div className="space-y-5">
+              {/* Continue editing ------------------------------------- */}
+              {recent ? (
+                <button
+                  onClick={() => openEditor(recent)}
+                  className="w-full flex items-center gap-4 rounded-md border border-line bg-panel px-4 py-3 text-left transition-colors hover:border-accent/40 group"
+                >
+                  <span className="w-9 h-9 shrink-0 rounded-md bg-accent/10 border border-accent/30 flex items-center justify-center text-accent">
+                    <Film size={17} />
                   </span>
-                ) : null}
-              </div>
+                  <span className="min-w-0 flex-1">
+                    <Label>Continue editing</Label>
+                    <span className="block text-sm font-medium mt-0.5 truncate">{recent.name}</span>
+                    <span className="block text-[11px] text-text-dim mt-0.5 tabular-nums">
+                      {fmtDuration(recent.duration)} · {recent.settings.aspectRatio} · edited{" "}
+                      {relTime(recent.updatedAt)}
+                    </span>
+                  </span>
+                  <span className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-accent shrink-0">
+                    Open
+                    <ArrowRight
+                      size={14}
+                      className="transition-transform group-hover:translate-x-0.5"
+                    />
+                  </span>
+                </button>
+              ) : null}
 
-              <div className="rounded-xl border border-line bg-panel overflow-hidden">
+              {/* Projects --------------------------------------------- */}
+              <section>
+                <div className="flex items-center justify-between mb-2">
+                  <Label>All projects</Label>
+                </div>
+
+              <div className="rounded-md border border-line bg-panel overflow-hidden">
                 {projects === null ? (
                   <div className="py-10 flex justify-center">
                     <Spinner label="Loading projects…" />
@@ -337,10 +333,11 @@ export default function Dashboard() {
                 )}
               </div>
             </section>
+            </div>
 
             {/* Security rail ------------------------------------------- */}
             <aside className="space-y-4">
-              <div className="rounded-xl border border-line bg-panel overflow-hidden">
+              <div className="rounded-md border border-line bg-panel overflow-hidden">
                 <div className="flex items-center gap-2 px-4 py-3 border-b border-line">
                   <ShieldCheck size={14} className="text-accent" />
                   <h2 className="text-sm font-semibold font-display">Secure Studio</h2>
@@ -451,7 +448,7 @@ export default function Dashboard() {
 
               {/* Recent activity (signed in only) -------------------- */}
               {status === "authed" && stats && stats.recentAudit.length > 0 ? (
-                <div className="rounded-xl border border-line bg-panel overflow-hidden">
+                <div className="rounded-md border border-line bg-panel overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-line">
                     <div className="flex items-center gap-2">
                       <Vault size={14} className="text-signal" />
@@ -493,10 +490,9 @@ export default function Dashboard() {
           </div>
 
           {/* Footer note ------------------------------------------------ */}
-          <p className="text-[11px] text-text-dim/70 leading-relaxed border-t border-line pt-4">
-            Everything on this page is local: projects in IndexedDB, accounts and records in the
-            app's SQLite database, private keys as non-extractable CryptoKeys in this browser. No
-            cloud services are involved.
+          <p className="text-[11px] text-text-dim/70 leading-relaxed border-t border-line mt-6 pt-3">
+            All local: projects in IndexedDB, accounts and records in SQLite, private keys as
+            non-extractable CryptoKeys in this browser. No cloud services.
           </p>
         </div>
       </main>

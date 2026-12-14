@@ -20,13 +20,14 @@ import {
   Download,
   FileCheck2,
   FileVideo,
-  Gem,
   KeyRound,
   Lock,
+  Package,
   RefreshCw,
   ShieldCheck,
   Trash2,
   Upload,
+  Vault,
 } from "lucide-react";
 import { useAuth } from "../../../lib/security/authStore";
 import { useAppView } from "../../../lib/security/appView";
@@ -61,59 +62,9 @@ import {
   formatTime,
 } from "../ui";
 
-/* ------------------------------------------------------------- vault dial */
-
-/** Decorative vault-door dial — concentric rings, bolts, slow-rotating dial. */
-function VaultDial() {
-  const bolts = Array.from({ length: 8 }, (_, i) => {
-    const angle = (i * 45 * Math.PI) / 180;
-    return { x: 50 + 41 * Math.cos(angle), y: 50 + 41 * Math.sin(angle) };
-  });
-  return (
-    <div className="relative w-24 h-24 shrink-0 drop-shadow-[0_0_18px_rgba(245,184,75,0.25)]">
-      <svg viewBox="0 0 100 100" className="w-full h-full" aria-hidden="true">
-        <circle cx="50" cy="50" r="47" fill="none" stroke="#f5b84b" strokeOpacity="0.22" strokeWidth="1.5" />
-        {bolts.map((bolt, i) => (
-          <circle key={i} cx={bolt.x} cy={bolt.y} r="2.4" fill="#f5b84b" fillOpacity="0.55" />
-        ))}
-        <circle
-          cx="50"
-          cy="50"
-          r="34"
-          fill="none"
-          stroke="#f5b84b"
-          strokeOpacity="0.55"
-          strokeWidth="2"
-          strokeDasharray="5 9"
-          className="[transform-box:fill-box] [transform-origin:center] animate-spin [animation-duration:28s]"
-        />
-        <circle cx="50" cy="50" r="24" fill="#191b23" stroke="#f5b84b" strokeOpacity="0.4" strokeWidth="1.5" />
-        <circle cx="50" cy="50" r="17" fill="none" stroke="#f5b84b" strokeOpacity="0.2" strokeWidth="1" />
-        {[0, 60, 120].map((deg) => {
-          const rad = (deg * Math.PI) / 180;
-          return (
-            <line
-              key={deg}
-              x1={50 + 16 * Math.cos(rad)}
-              y1={50 + 16 * Math.sin(rad)}
-              x2={50 - 16 * Math.cos(rad)}
-              y2={50 - 16 * Math.sin(rad)}
-              stroke="#f5b84b"
-              strokeOpacity="0.4"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          );
-        })}
-      </svg>
-      <Lock size={20} className="absolute inset-0 m-auto text-signal" />
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------ small pieces */
 
-function SectionTitle({ icon: Icon, title, hint }: { icon: typeof Gem; title: string; hint?: string }) {
+function SectionTitle({ icon: Icon, title, hint }: { icon: typeof Lock; title: string; hint?: string }) {
   return (
     <div className="flex items-center gap-2 mb-3">
       <span className="w-6 h-6 rounded-md bg-signal/10 border border-signal/30 flex items-center justify-center">
@@ -266,41 +217,30 @@ export default function VaultPage() {
 
   return (
     <div className="max-w-4xl space-y-4">
-      {/* Hero ------------------------------------------------------------ */}
-      <div
-        className="relative overflow-hidden rounded-xl border border-signal/25 px-5 py-5"
-        style={{
-          background:
-            "radial-gradient(120% 160% at 88% -30%, rgba(245,184,75,0.22) 0%, rgba(245,184,75,0.05) 40%, transparent 65%), linear-gradient(135deg, #191b23 0%, #111218 70%)",
-        }}
-      >
-        <div className="flex items-center gap-5">
-          <VaultDial />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <h1 className="font-display text-xl font-semibold tracking-tight">Secure Vault</h1>
-              <Badge tone="warn">
-                <Gem size={11} /> holdings
-              </Badge>
-            </div>
-            <p className="text-xs text-text-dim mt-1 leading-relaxed max-w-xl">
-              Everything this account protects: key pairs held as non-extractable CryptoKeys in this browser,
-              CA-issued certificates, signed footage and packages addressed to you.
+      {/* Header ---------------------------------------------------------- */}
+      <div className="flex items-start justify-between gap-4 pb-4 border-b border-line">
+        <div className="flex items-start gap-3">
+          <div className="mt-0.5 w-9 h-9 rounded-md bg-panel-raised border border-line flex items-center justify-center shrink-0">
+            <Vault size={16} className="text-signal" />
+          </div>
+          <div>
+            <h1 className="font-display text-[17px] font-semibold tracking-tight">Secure Vault</h1>
+            <p className="text-xs text-text-dim mt-1 leading-relaxed max-w-2xl">
+              Keys held in this browser, CA-issued certificates, signed footage and packages addressed to you.
+              Private key material is stored as non-extractable CryptoKeys and never leaves this machine.
             </p>
-            <div className="flex flex-wrap gap-1.5 mt-2.5">
-              <Badge tone="info">{keys.length} key{keys.length === 1 ? "" : "s"}</Badge>
-              <Badge tone="ok">{activeCerts.length} active cert{activeCerts.length === 1 ? "" : "s"}</Badge>
-              <Badge tone="neutral">{backupCount} backup{backupCount === 1 ? "" : "s"}</Badge>
-              <Badge tone="neutral">{signed.length} signed</Badge>
-              <Badge tone="neutral">{received.length} received</Badge>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[11px] text-text-dim tabular-nums">
+              <span><span className="text-text font-medium">{keys.length}</span> key pair{keys.length === 1 ? "" : "s"}</span>
+              <span><span className="text-text font-medium">{activeCerts.length}</span> active cert{activeCerts.length === 1 ? "" : "s"}</span>
+              <span><span className="text-text font-medium">{backupCount}</span> backup{backupCount === 1 ? "" : "s"}</span>
+              <span><span className="text-text font-medium">{signed.length}</span> signed</span>
+              <span><span className="text-text font-medium">{received.length}</span> received</span>
             </div>
           </div>
-          <Btn onClick={() => void refresh()} title="Refresh the vault" className="shrink-0">
-            <RefreshCw size={13} /> Refresh
-          </Btn>
         </div>
-        {/* corner accent */}
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-signal/10 blur-2xl pointer-events-none" />
+        <Btn onClick={() => void refresh()} title="Refresh the vault" className="shrink-0">
+          <RefreshCw size={13} /> Refresh
+        </Btn>
       </div>
 
       {error ? <Notice tone="bad">{error}</Notice> : null}
@@ -335,7 +275,7 @@ export default function VaultPage() {
               return (
                 <div
                   key={record.id}
-                  className="group rounded-xl border border-line bg-panel overflow-hidden transition-colors hover:border-signal/40"
+                  className="group rounded-md border border-line bg-panel overflow-hidden transition-colors hover:border-line/80"
                 >
                   <div className="flex items-start gap-3 px-4 pt-3.5">
                     <span
@@ -565,7 +505,7 @@ export default function VaultPage() {
               <ul className="space-y-1.5">
                 {received.slice(0, 6).map((entry) => (
                   <li key={entry.id} className="flex items-center gap-2.5 bg-panel-raised border border-line rounded-lg px-3 py-2">
-                    <Gem size={14} className="text-signal shrink-0" />
+                    <Package size={14} className="text-signal shrink-0" />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs truncate">
                         {entry.originalFilename} <span className="text-text-dim">from {entry.senderUsername ?? "?"}</span>

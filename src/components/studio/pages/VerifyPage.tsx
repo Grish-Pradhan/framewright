@@ -154,7 +154,7 @@ export default function VerifyPage() {
       </Card>
 
       {(local || server) && (
-        <div className={`flex items-center gap-2 px-4 py-3 rounded-xl border ${bothOk ? "border-emerald-500/30 bg-emerald-500/10" : "border-red-500/30 bg-red-500/10"}`}>
+        <div className={`flex items-center gap-3 px-4 py-3 rounded-md border-l-2 ${bothOk ? "border-l-emerald-400 border border-emerald-500/25 bg-emerald-500/5" : "border-l-red-400 border border-red-500/25 bg-red-500/5"}`}>
           {bothOk ? <ShieldCheck size={18} className="text-emerald-400" /> : <ShieldX size={18} className="text-red-400" />}
           <div className="min-w-0">
             <p className="text-sm font-semibold">

@@ -14,9 +14,9 @@ import type { SignatureCheck } from "../../../shared/types";
 
 export function PageHeader({ title, subtitle }: { title: string; subtitle?: ReactNode }) {
   return (
-    <div className="mb-4">
-      <h1 className="font-display text-lg font-semibold tracking-tight">{title}</h1>
-      {subtitle ? <p className="text-xs text-text-dim mt-1 max-w-3xl leading-relaxed">{subtitle}</p> : null}
+    <div className="mb-5 pb-4 border-b border-line">
+      <h1 className="font-display text-[17px] font-semibold tracking-tight">{title}</h1>
+      {subtitle ? <p className="text-xs text-text-dim mt-1.5 max-w-2xl leading-relaxed">{subtitle}</p> : null}
     </div>
   );
 }
@@ -33,10 +33,10 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`fw-panel rounded-xl overflow-hidden ${className}`}>
+    <section className={`fw-panel rounded-md overflow-hidden ${className}`}>
       {(title || action) && (
-        <div className="flex items-center justify-between px-4 py-3 border-b border-line">
-          <h2 className="text-sm font-semibold font-display">{title}</h2>
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-line">
+          <h2 className="text-[13px] font-semibold font-display tracking-tight">{title}</h2>
           {action}
         </div>
       )}
@@ -90,7 +90,7 @@ const toneStyles: Record<Tone, string> = {
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border ${toneStyles[tone]}`}>
+    <span className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded border ${toneStyles[tone]}`}>
       {children}
     </span>
   );
@@ -263,16 +263,6 @@ export function Fingerprint({ value, bytes = 16 }: { value: string; bytes?: numb
 }
 
 /* ------------------------------------------------------------------ misc */
-
-export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
-  return (
-    <div className="fw-panel rounded-lg px-3 py-2.5">
-      <p className="text-[11px] text-text-dim uppercase tracking-wide">{label}</p>
-      <p className="font-display text-xl font-semibold mt-0.5">{value}</p>
-      {hint ? <p className="text-[10px] text-text-dim/80 mt-0.5">{hint}</p> : null}
-    </div>
-  );
-}
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
