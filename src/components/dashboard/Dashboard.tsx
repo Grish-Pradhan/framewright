@@ -116,8 +116,16 @@ export default function Dashboard() {
     return () => { cancelled = true; };
   }, [status, user?.id]);
 
-  function openEditor(project: Project) { openProject(project); setView("editor"); }
-  function createProject() { newProject(); setView("editor"); }
+  function openEditor(project: Project) {
+    if (status !== "authed") { setView("studio"); return; }
+    openProject(project);
+    setView("editor");
+  }
+  function createProject() {
+    if (status !== "authed") { setView("studio"); return; }
+    newProject();
+    setView("editor");
+  }
 
   const filtered = useMemo(() => {
     if (!projects) return null;

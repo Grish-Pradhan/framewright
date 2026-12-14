@@ -12,6 +12,7 @@ import ErrorToasts from "./components/layout/ErrorToasts";
 import SecurityStudio from "./components/studio/SecurityStudio";
 import Dashboard from "./components/dashboard/Dashboard";
 import { useAppView } from "./lib/security/appView";
+import { useAuth } from "./lib/security/authStore";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 
 export default function App() {
@@ -20,6 +21,8 @@ export default function App() {
   const openProject = useEditorStore((s) => s.openProject);
   const persist = useEditorStore((s) => s.persist);
   const view = useAppView((s) => s.view);
+  const setView = useAppView((s) => s.setView);
+  const authStatus = useAuth((s) => s.status);
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [timelineHeight, setTimelineHeight] = useState(260);
@@ -27,6 +30,11 @@ export default function App() {
   const resizingRef = useRef<{ startY: number; startHeight: number } | null>(null);
 
   useKeyboardShortcuts();
+
+  // Editor requires sign-in.
+  useEffect(() => {
+    if (view === "editor" && authStatus === "anon") setView("studio");
+  }, [view, authStatus, setView]);
 
   function handleResizeStart(e: React.PointerEvent) {
     resizingRef.current = { startY: e.clientY, startHeight: timelineHeight };
@@ -89,6 +97,16 @@ export default function App() {
     return (
       <div className="h-screen w-screen bg-canvas text-text overflow-hidden">
         <Dashboard />
+        <ErrorToasts />
+      </div>
+    );
+  }
+
+  // Gate editor behind sign-in.
+  if (authStatus !== "authed") {
+    return (
+      <div className="h-screen w-screen bg-canvas text-text overflow-hidden">
+        <SecurityStudio />
         <ErrorToasts />
       </div>
     );

@@ -16,11 +16,12 @@ export default function AppHeader({ active }: { active: Destination }) {
 
   const link = (destination: Destination, label: string) => {
     const isActive = active === destination;
+    const guarded = destination === "editor" && status !== "authed" ? "studio" : destination;
     return (
       <button
         key={destination}
         type="button"
-        onClick={() => setView(destination)}
+        onClick={() => setView(guarded)}
         aria-current={isActive ? "page" : undefined}
         className={`text-[14px] transition-colors ${
           isActive ? "text-text" : "text-text-dim hover:text-text"
@@ -81,7 +82,7 @@ export default function AppHeader({ active }: { active: Destination }) {
           )}
           <button
             type="button"
-            onClick={() => setView("editor")}
+            onClick={() => setView(status === "authed" ? "editor" : "studio")}
             className="inline-flex items-center h-9 px-5 rounded-full bg-accent text-[#0e0f11] text-[14px] font-semibold hover:bg-[#f0b72e] transition-colors"
           >
             Open editor
