@@ -200,6 +200,33 @@ are generated on first run into the app-data directory.
 | `npm run dev` | API (`127.0.0.1:4321`) + Vite UI (`localhost:5173`) together |
 | `npm run server` | API only |
 | `npm run dev:ui` | Frontend only (expects the API on 4321) |
+
+### Deploy for global sharing
+
+By default the API binds to `127.0.0.1` (local-only). To make the same
+Framewright instance reachable to other users (global sharing on one deployed
+server):
+
+```bash
+npm run build
+set FRAMEWRIGHT_HOST=0.0.0.0
+set FRAMEWRIGHT_PORT=4321
+set FRAMEWRIGHT_PUBLIC_ORIGIN=https://your-domain.example
+set FRAMEWRIGHT_ALLOWED_ORIGINS=https://your-domain.example
+set FRAMEWRIGHT_TRUST_PROXY=true
+set FRAMEWRIGHT_SECURE_COOKIES=true
+npm --prefix server run start
+```
+
+The server serves the built frontend (`dist/`) and the API from the same origin.
+Put it behind HTTPS (Caddy/Nginx/cloud reverse proxy). Users register on that
+instance, exchange/import certificates, and share encrypted `.fwenc` packages or
+signed `.fwsig` records through the normal Secure Studio flows.
+
+**Security note:** this makes the app network-accessible. Use HTTPS, strong
+passwords, a trusted host, and keep the local CA/data directory private. Private
+keys still remain non-extractable in each user's browser; the server stores
+accounts, public certs, audit records, and encrypted package files.
 | `npm run db:migrate` | Creates/updates the SQLite schema |
 | `npm run ca:init` | Creates the local certificate authority |
 | `npm run demo:seed` | Creates alice/bob/carol demo identities |

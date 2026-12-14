@@ -7,7 +7,7 @@ import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { get, run, transaction } from "../db";
 import { createSession, destroySession, hashPassword, verifyPassword } from "../auth";
-import { ALLOWED_ORIGINS, IS_PRODUCTION, SESSION_COOKIE, SESSION_TTL_MS } from "../config";
+import { ALLOWED_ORIGINS, SECURE_COOKIES, SESSION_COOKIE, SESSION_TTL_MS } from "../config";
 import { badRequest, conflict, unauthorized } from "../errors";
 import { audit } from "../audit";
 import { rateLimit, requireAuth } from "../middleware/auth";
@@ -38,11 +38,11 @@ function toSummary(row: { id: string; username: string; email: string; created_a
   return { id: row.id, username: row.username, email: row.email, createdAt: row.created_at };
 }
 
-function setSessionCookie(res: Parameters<typeof audit> extends never ? never : any, token: string, expiresAt: number): void {
+function setSessionCookie(res: { cookie: (...args: any[]) => void }, token: string, expiresAt: number): void {
   res.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "strict",
-    secure: IS_PRODUCTION && process.env.FRAMEWRIGHT_SECURE_COOKIES === "true",
+    secure: SECURE_COOKIES,
     path: "/",
     maxAge: Math.max(0, expiresAt - Date.now()),
   });

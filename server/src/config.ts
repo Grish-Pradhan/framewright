@@ -75,7 +75,7 @@ export const PATHS = {
 export const PORT = envInt("FRAMEWRIGHT_PORT", 4321);
 export const HOST = env("FRAMEWRIGHT_HOST", "127.0.0.1")!;
 
-/** Origins allowed to call the API with credentials during development. */
+/** Origins allowed to call the API with credentials. */
 export const ALLOWED_ORIGINS = (env(
   "FRAMEWRIGHT_ALLOWED_ORIGINS",
   "http://localhost:5173,http://127.0.0.1:5173"
@@ -83,6 +83,12 @@ export const ALLOWED_ORIGINS = (env(
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
+
+/** Public origin when deployed (e.g. https://framewright.example.com). */
+export const PUBLIC_ORIGIN = env("FRAMEWRIGHT_PUBLIC_ORIGIN");
+
+/** Trust reverse proxy headers (set true when behind nginx/caddy/cloudflare). */
+export const TRUST_PROXY = env("FRAMEWRIGHT_TRUST_PROXY", "false") === "true";
 
 /** Maximum upload size for videos/packages (bytes). */
 export const MAX_UPLOAD_BYTES = envInt("FRAMEWRIGHT_MAX_UPLOAD_BYTES", 4 * 1024 * 1024 * 1024);
@@ -151,6 +157,13 @@ export const CA_PASSPHRASE = env("FRAMEWRIGHT_CA_PASSPHRASE") ?? loadOrCreateSec
 /** Node environment. */
 export const NODE_ENV = env("NODE_ENV", "development")!;
 export const IS_PRODUCTION = NODE_ENV === "production";
+export const IS_PROD = IS_PRODUCTION;
+
+/** Secure cookies: default on in production, or when public origin is https. */
+export const SECURE_COOKIES =
+  env("FRAMEWRIGHT_SECURE_COOKIES") === "true" ||
+  (IS_PRODUCTION && env("FRAMEWRIGHT_SECURE_COOKIES") !== "false") ||
+  (PUBLIC_ORIGIN?.startsWith("https://") ?? false);
 
 /** Creates all directories; call once at startup. */
 export function initConfig(): void {

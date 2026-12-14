@@ -24,7 +24,9 @@ import {
   NODE_ENV,
   PATHS,
   PORT,
+  PUBLIC_ORIGIN,
   REPO_ROOT,
+  TRUST_PROXY,
   initConfig,
 } from "./config";
 import { migrate } from "./migrate";
@@ -49,7 +51,8 @@ export function createApp(): express.Express {
   initConfig();
 
   const app = express();
-  app.set("trust proxy", false); // local single-user app; never trust XFF blindly
+  // Trust proxy only when explicitly configured (needed for secure cookies behind HTTPS proxy).
+  app.set("trust proxy", TRUST_PROXY ? 1 : false);
   app.disable("x-powered-by");
 
   // --- Baseline security headers ------------------------------------------
@@ -66,10 +69,11 @@ export function createApp(): express.Express {
     next();
   });
 
-  // --- CORS (credentials allowed only for known local origins) -------------
+  // --- CORS (credentials allowed only for known/trusted origins) -------------
   app.use((req, res, next) => {
     const origin = req.headers.origin;
-    if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    const allowed = origin && (ALLOWED_ORIGINS.includes(origin) || origin === PUBLIC_ORIGIN);
+    if (allowed) {
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Access-Control-Allow-Credentials", "true");
       res.setHeader("Vary", "Origin");
