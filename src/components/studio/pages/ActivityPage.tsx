@@ -50,7 +50,7 @@ export default function ActivityPage() {
   }, [entries, resultFilter, query]);
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4">
       <PageHeader
         title="Security Activity"
         subtitle="Audit log of security-relevant events for your account. Entries are written by the server as operations happen — this page cannot modify them."

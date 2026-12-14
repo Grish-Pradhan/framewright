@@ -133,7 +133,7 @@ export default function SignPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4">
       <PageHeader
         title="Sign Video"
         subtitle="Signs the SHA-256 hash of the file you select with the ECDSA P-256 private key held in this browser's vault, then uploads video + package. The server re-hashes the file, re-checks the signature, the certificate chain, expiry/revocation and the replay registry before storing anything."

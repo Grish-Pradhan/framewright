@@ -49,7 +49,7 @@ export default function LabPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4">
       <PageHeader
         title="Security Lab"
         subtitle="Each simulation builds genuine keys, certificates and packages under throwaway identities, performs the attacker's action against the real code paths, and records whether the application rejected it. Results are produced by running the attacks — nothing here is pre-recorded."

@@ -134,7 +134,7 @@ export default function EncryptPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4">
       <PageHeader
         title="Encrypt Video"
         subtitle="Hybrid encryption: a fresh AES-256 key per package (authenticated, chunked), wrapped to the recipient's RSA-OAEP public key and signed by you. Only the recipient's private key — in their browser vault — can open it."

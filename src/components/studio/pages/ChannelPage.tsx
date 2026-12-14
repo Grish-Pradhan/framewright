@@ -390,7 +390,7 @@ export default function ChannelPage() {
   const hasSessionKey = session ? channelKeys.get(session.id)?.sessionKey !== undefined : false;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4">
       <PageHeader
         title="Secure Channel"
         subtitle="Authenticated ephemeral ECDH (P-256) → HKDF-SHA-256 → AES-256-GCM, with both hand-shake messages signed by long-term keys. Ephemeral private keys are destroyed after the handshake, so later compromise of a long-term key cannot decrypt recorded traffic."
