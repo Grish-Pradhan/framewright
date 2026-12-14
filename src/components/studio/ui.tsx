@@ -2,7 +2,7 @@
  * Shared UI primitives for the Security Studio.
  *
  * Everything here is built on the product tokens (`bg-panel`, `border-line`,
- * `text-text-dim`, `text-accent`, â€¦) so the Studio and the editor read as one
+ * `text-text-dim`, `text-accent`, ...) so the Studio and the editor read as one
  * application.  The visual rules are deliberately narrow:
  *
  *   - one 18 / 14 / 12 / 11 type scale, sentence case except table heads
@@ -185,7 +185,7 @@ export function FilePicker({
       >
         <FileUp size={15} className={file ? "text-accent" : "text-text-dim"} aria-hidden="true" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] truncate">{file ? file.name : "Choose a fileâ€¦"}</span>
+          <span className="block text-[13px] truncate">{file ? file.name : "Choose a file..."}</span>
           <span className="block text-xs text-text-dim mt-0.5">
             {file ? `${formatBytes(file.size)}${hint ? ` — ${hint}` : ""}` : (hint ?? "Click to browse")}
           </span>
@@ -241,7 +241,7 @@ export function Notice({
   );
 }
 
-export function Spinner({ label = "Workingâ€¦" }: { label?: string }) {
+export function Spinner({ label = "Working..." }: { label?: string }) {
   return (
     <div className="flex items-center gap-2 text-[13px] text-text-dim">
       <span className="w-3 h-3 border-[1.5px] border-accent border-t-transparent rounded-full animate-spin" />
@@ -287,7 +287,7 @@ export function Checks({ checks }: { checks: SignatureCheck[] }) {
 export function Fingerprint({ value, bytes = 16 }: { value: string; bytes?: number }) {
   const [copied, setCopied] = useState(false);
   if (!value) return <span className="text-text-dim">—</span>;
-  const shown = value.length > bytes * 2 ? `${value.slice(0, bytes)}â€¦` : value;
+  const shown = value.length > bytes * 2 ? `${value.slice(0, bytes)}...` : value;
   return (
     <button
       type="button"
@@ -322,6 +322,6 @@ export function formatTime(timestamp: number): string {
 
 /** Shortens a UUID / package id for compact table display. */
 export function shortId(value: string, keep = 8): string {
-  return value.length > keep + 4 ? `${value.slice(0, keep)}â€¦` : value;
+  return value.length > keep + 4 ? `${value.slice(0, keep)}...` : value;
 }
 

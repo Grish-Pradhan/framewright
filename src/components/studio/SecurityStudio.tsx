@@ -1,5 +1,5 @@
 /**
- * Security Studio — the security half of Framewright.
+ * Security Studio - the security half of Framewright.
  *
  * Shell only: navigation, authentication gate and layout.  Every page is a
  * real operation against the local API / browser vault (see the individual
@@ -97,7 +97,7 @@ export default function SecurityStudio() {
       <div className="h-full flex flex-col">
         <AppHeader active="studio" />
         <div className="flex-1 flex items-center justify-center">
-          <Spinner label="Contacting the local server…" />
+          <Spinner label="Contacting the local server..." />
         </div>
       </div>
     );
