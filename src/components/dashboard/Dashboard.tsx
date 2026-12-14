@@ -1,39 +1,28 @@
 /**
- * Framewright Dashboard — the global landing page of the application.
+ * Framewright workspace — the landing view of the application.
  *
- * Design intent: a calm, product-grade workspace overview, not a marketing
- * page.  Everything shown here is real data read at this moment:
+ * A dense, scan-first project list: toolbar, data table, and a context rail
+ * that reports the real state of the local instance (session, record counts,
+ * audit trail).  Everything shown is read at this moment:
  *
- *   - projects   → this browser's IndexedDB (`framewright-db`)
- *   - security   → `/api/dashboard` on the local API (only when signed in)
- *   - storage    → `navigator.storage.estimate()`
+ *   projects → this browser's IndexedDB      storage → StorageManager estimate
+ *   security → /api/dashboard (local API)    session → HttpOnly cookie
  *
- * The dashboard works signed-out: the editor is open to everyone, while the
- * Secure Studio rail explains itself and offers a sign-in.  No gradients, no
- * decorative tiles — hairline structure, one accent, typographic hierarchy.
+ * No marketing copy, no decorative tiles: hairline structure, one accent, and
+ * typography that carries the hierarchy.
  */
 
-import { useEffect, useState } from "react";
-import {
-  Activity,
-  ArrowRight,
-  Check,
-  Film,
-  FlaskConical,
-  LayoutDashboard,
-  Plus,
-  ShieldCheck,
-  Vault,
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Film, Plus, Search, ShieldCheck, X } from "lucide-react";
 import { useEditorStore } from "../../store/projectStore";
 import { estimateStorage, listProjects } from "../../lib/db";
 import type { Project } from "../../types";
 import { useAuth } from "../../lib/security/authStore";
-import { useAppView, type StudioPage } from "../../lib/security/appView";
+import { useAppView } from "../../lib/security/appView";
 import { apiGet } from "../../lib/security/api";
 import type { SecurityDashboard } from "../../../shared/types";
 import { Btn, Spinner, formatBytes } from "../studio/ui";
-import logo from "../../../logo.png";
+import AppHeader from "../shell/AppHeader";
 
 /* --------------------------------------------------------------- helpers */
 
@@ -66,57 +55,45 @@ function clipCount(project: Project): number {
   return project.tracks.reduce((n, track) => n + track.clips.length, 0);
 }
 
-/** Micro label used above sections — the one recurring typographic motif. */
-function Label({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-text-dim">{children}</p>
-  );
-}
+const HEAD = "fw-label px-3 py-2 text-left font-medium whitespace-nowrap";
+const CELL = "px-3 text-xs text-text-dim whitespace-nowrap";
 
 /* ------------------------------------------------------------ project row */
 
 function ProjectRow({ project, onOpen }: { project: Project; onOpen(p: Project): void }) {
-  const clips = clipCount(project);
   return (
-    <tr
-      onClick={() => onOpen(project)}
-      tabIndex={0}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onOpen(project);
-        }
-      }}
-      className="cursor-pointer hover:bg-panel-raised/70 group outline-none focus-visible:bg-panel-raised"
-      title={`Open "${project.name}"`}
-    >
-      <td className="px-4 py-2.5 max-w-0">
-        <span className="flex items-center gap-2.5 min-w-0">
-          <Film size={14} className="text-text-dim shrink-0 group-hover:text-accent" />
-          <span className="truncate text-sm font-medium">{project.name}</span>
-        </span>
+    <tr className="relative h-9 transition-colors hover:bg-panel-raised/50 focus-within:bg-panel-raised/50">
+      <td className="px-3 max-w-0">
+        <button
+          type="button"
+          onClick={() => onOpen(project)}
+          className="group flex items-center gap-2 w-full text-left rounded-sm"
+          title={`Open “${project.name}”`}
+        >
+          <Film
+            size={13}
+            className="shrink-0 text-text-dim group-hover:text-accent"
+            aria-hidden="true"
+          />
+          <span className="truncate text-[13px] font-medium text-text">{project.name}</span>
+          <ArrowRight
+            size={12}
+            className="shrink-0 text-text-dim opacity-0 -translate-x-0.5 transition-all group-hover:opacity-100 group-hover:translate-x-0"
+            aria-hidden="true"
+          />
+        </button>
       </td>
-      <td className="px-3 py-2.5 text-right text-xs tabular-nums text-text-dim whitespace-nowrap">
-        {fmtDuration(project.duration)}
-      </td>
-      <td className="px-3 py-2.5 text-xs tabular-nums text-text-dim whitespace-nowrap hidden md:table-cell">
+      <td className={`${CELL} text-right tabular-nums`}>{fmtDuration(project.duration)}</td>
+      <td className={`${CELL} tabular-nums hidden md:table-cell`}>
         {project.settings.aspectRatio} · {project.fps} fps
       </td>
-      <td className="px-3 py-2.5 text-right text-xs tabular-nums text-text-dim hidden lg:table-cell">
-        {clips}
+      <td className={`${CELL} text-right tabular-nums hidden lg:table-cell`}>
+        {clipCount(project)}
       </td>
-      <td className="px-3 py-2.5 text-right text-xs tabular-nums text-text-dim hidden xl:table-cell">
+      <td className={`${CELL} text-right tabular-nums hidden xl:table-cell`}>
         {project.media.length}
       </td>
-      <td className="px-4 py-2.5 text-right whitespace-nowrap">
-        <span className="inline-flex items-center justify-end gap-2 text-[11px] text-text-dim tabular-nums">
-          {relTime(project.updatedAt)}
-          <ArrowRight
-            size={13}
-            className="opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0"
-          />
-        </span>
-      </td>
+      <td className={`${CELL} text-right tabular-nums`}>{relTime(project.updatedAt)}</td>
     </tr>
   );
 }
@@ -133,10 +110,10 @@ export default function Dashboard() {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [projectError, setProjectError] = useState<string | null>(null);
   const [storage, setStorage] = useState<number | null>(null);
+  const [filter, setFilter] = useState("");
 
-  /* Security counters are stored keyed to the identity they were fetched
-     for; anything else (signed out, switched user) derives to null without
-     needing a state reset inside an effect. */
+  /* Security counters are keyed to the identity they were fetched for, so a
+     signed-out or switched-user render derives null without an effect reset. */
   const [statsRaw, setStatsRaw] = useState<{
     key: string;
     stats: SecurityDashboard | null;
@@ -146,12 +123,10 @@ export default function Dashboard() {
   const stats = statsRaw?.key === statsKey ? statsRaw.stats : null;
   const statsError = statsRaw?.key === statsKey ? statsRaw.error : null;
 
-  /* Session probe (the store makes this a no-op if already resolved). */
   useEffect(() => {
     if (status === "loading") void refresh();
   }, [status, refresh]);
 
-  /* Projects + storage: read once on mount. */
   useEffect(() => {
     let cancelled = false;
     listProjects()
@@ -169,15 +144,13 @@ export default function Dashboard() {
         if (!cancelled && est) setStorage(est.usage);
       })
       .catch(() => {
-        /* storage API is optional — silently omit */
+        /* StorageManager is optional — omit the figure when unavailable. */
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  /* Security counters: only fetched when signed in; the derived values above
-     go back to null on their own when the session changes. */
   useEffect(() => {
     if (status !== "authed") return;
     const key = user?.id ?? "authed";
@@ -188,11 +161,7 @@ export default function Dashboard() {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setStatsRaw({
-            key,
-            stats: null,
-            error: err instanceof Error ? err.message : String(err),
-          });
+          setStatsRaw({ key, stats: null, error: err instanceof Error ? err.message : String(err) });
         }
       });
     return () => {
@@ -210,318 +179,274 @@ export default function Dashboard() {
     setView("editor");
   }
 
-  const recent = projects && projects.length > 0 ? projects[0] : null;
+  const filtered = useMemo(() => {
+    if (!projects) return null;
+    const needle = filter.trim().toLowerCase();
+    if (!needle) return projects;
+    return projects.filter((p) => p.name.toLowerCase().includes(needle));
+  }, [projects, filter]);
 
   /* ------------------------------------------------------------- render */
 
   return (
     <div className="h-full flex flex-col min-h-0">
-      {/* Header — mirrors the editor's top bar for continuity ------------ */}
-      <header className="h-14 shrink-0 flex items-center justify-between px-4 border-b border-line bg-panel">
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            onClick={() => setView("home")}
-            className="flex items-center gap-2 shrink-0"
-            title="Dashboard"
-          >
-            <div className="relative w-8 h-8 rounded-lg bg-black overflow-hidden flex items-center justify-center" aria-label="Framewright logo">
-              <img
-                src={logo}
-                alt="Framewright"
-                className="absolute max-w-none w-[91px] h-[91px] left-[-28px] top-[-23px]"
-              />
-            </div>
-            <span className="font-display font-semibold text-[15px] tracking-tight text-text hidden sm:inline">
-              Framewright
-            </span>
-          </button>
-          <div className="w-px h-5 bg-line mx-1 hidden sm:block" />
-          <span className="text-sm text-text-dim hidden sm:flex items-center gap-1.5">
-            <LayoutDashboard size={14} />
-            Dashboard
-          </span>
-        </div>
+      <AppHeader active="home" />
 
-        <div className="flex items-center gap-2.5">
-          {status === "authed" && user ? (
-            <span className="text-xs text-text-dim hidden md:inline">{user.username}</span>
-          ) : null}
-          <button
-            onClick={() => setView("studio")}
-            className="flex items-center gap-1.5 text-xs text-text-dim hover:text-text bg-panel-raised hover:bg-line/60 border border-line px-2.5 py-1.5 rounded-md transition-colors"
-            title="Open Secure Studio — signing, encryption, certificates"
-          >
-            <ShieldCheck size={15} className="text-accent" />
-            <span className="hidden md:inline">Secure Studio</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Scrollable body ------------------------------------------------- */}
       <main className="flex-1 min-h-0 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1720px] px-5 sm:px-6 lg:px-8 2xl:px-12 py-6">
-          {/* Page toolbar ---------------------------------------------- */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
-            <div className="flex items-baseline gap-3 min-w-0">
-              <h1 className="font-display text-[17px] font-semibold tracking-tight">Projects</h1>
-              <span className="text-xs text-text-dim tabular-nums">
-                {projects ? `${projects.length} in this browser` : "reading local storage…"}
-              </span>
+        <div className="mx-auto w-full max-w-[1680px] px-5 sm:px-6 lg:px-8 py-6">
+          {/* Toolbar ---------------------------------------------------- */}
+          <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-line">
+            <div className="min-w-0">
+              <h1 className="text-lg font-semibold tracking-[-0.01em] leading-tight">Projects</h1>
+              <p className="text-xs text-text-dim mt-1 tabular-nums">
+                {projects === null
+                  ? "Reading local storage…"
+                  : `${projects.length} project${projects.length === 1 ? "" : "s"} in this browser`}
+                {storage !== null ? ` · ${formatBytes(storage)} used` : ""}
+              </p>
             </div>
-            <div className="flex items-center gap-3">
-              {storage !== null ? (
-                <span className="text-[11px] text-text-dim/80 tabular-nums hidden sm:inline">
-                  {formatBytes(storage)} used
-                </span>
-              ) : null}
+
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <Search
+                  size={13}
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-dim pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  value={filter}
+                  onChange={(event) => setFilter(event.target.value)}
+                  placeholder="Filter projects"
+                  aria-label="Filter projects by name"
+                  className="h-[30px] w-[190px] pl-7 pr-7 bg-panel border border-line rounded-sm text-xs text-text outline-none focus:border-accent placeholder:text-text-dim/60"
+                />
+                {filter ? (
+                  <button
+                    type="button"
+                    onClick={() => setFilter("")}
+                    className="absolute right-1 top-1/2 -translate-y-1/2 w-5 h-5 inline-flex items-center justify-center rounded-sm text-text-dim hover:text-text hover:bg-panel-raised"
+                    title="Clear filter"
+                  >
+                    <X size={12} aria-hidden="true" />
+                    <span className="sr-only">Clear filter</span>
+                  </button>
+                ) : null}
+              </div>
               <Btn variant="primary" onClick={createProject}>
-                <Plus size={15} /> New project
+                <Plus size={14} aria-hidden="true" /> New project
               </Btn>
             </div>
           </div>
 
           {projectError ? (
-            <p className="text-xs text-red-400 mt-3">Could not read projects: {projectError}</p>
+            <p className="text-xs text-bad mt-3" role="alert">
+              Could not read local projects: {projectError}
+            </p>
           ) : null}
 
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] items-start pt-4">
-            <div className="space-y-5">
-              {/* Continue editing ------------------------------------- */}
-              {recent ? (
-                <button
-                  onClick={() => openEditor(recent)}
-                  className="w-full flex items-center gap-4 rounded-md border border-line bg-panel px-4 py-3 text-left transition-colors hover:border-accent/40 group"
-                >
-                  <span className="w-9 h-9 shrink-0 rounded-md bg-accent/10 border border-accent/30 flex items-center justify-center text-accent">
-                    <Film size={17} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <Label>Continue editing</Label>
-                    <span className="block text-sm font-medium mt-0.5 truncate">{recent.name}</span>
-                    <span className="block text-[11px] text-text-dim mt-0.5 tabular-nums">
-                      {fmtDuration(recent.duration)} · {recent.settings.aspectRatio} · edited{" "}
-                      {relTime(recent.updatedAt)}
-                    </span>
-                  </span>
-                  <span className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-accent shrink-0">
-                    Open
-                    <ArrowRight
-                      size={14}
-                      className="transition-transform group-hover:translate-x-0.5"
-                    />
-                  </span>
-                </button>
-              ) : null}
-
-              {/* Projects --------------------------------------------- */}
-              <section>
-
-              <div className="rounded-md border border-line bg-panel overflow-hidden">
-                {projects === null ? (
-                  <div className="py-10 flex justify-center">
-                    <Spinner label="Loading projects…" />
-                  </div>
-                ) : projects.length === 0 ? (
-                  <div className="py-12 px-6 text-center">
-                    <span className="w-10 h-10 mx-auto rounded-lg bg-panel-raised border border-line flex items-center justify-center text-text-dim">
-                      <Film size={18} />
-                    </span>
-                    <p className="text-sm font-medium mt-3">No projects yet</p>
-                    <p className="text-xs text-text-dim mt-1 max-w-xs mx-auto leading-relaxed">
-                      Create your first project — import media, cut it on the timeline, then export
-                      or sign the result.
-                    </p>
-                    <div className="mt-4 flex justify-center">
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px] items-start pt-5">
+            {/* Project table ------------------------------------------ */}
+            <section className="fw-panel rounded overflow-hidden" aria-label="Projects">
+              {filtered === null ? (
+                <div className="p-3 space-y-2" aria-busy="true" aria-label="Loading projects">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="h-8 rounded-sm bg-panel-raised/60 animate-pulse" />
+                  ))}
+                </div>
+              ) : filtered.length === 0 ? (
+                <div className="px-5 py-10">
+                  <p className="text-sm font-medium">
+                    {filter ? "No matching projects" : "No projects yet"}
+                  </p>
+                  <p className="text-xs text-text-dim mt-1 max-w-md leading-relaxed">
+                    {filter
+                      ? `Nothing in this browser matches “${filter}”.`
+                      : "Projects live in this browser's IndexedDB. Create one to import media, cut on the timeline, then export or sign the result."}
+                  </p>
+                  <div className="mt-4">
+                    {filter ? (
+                      <Btn onClick={() => setFilter("")}>Clear filter</Btn>
+                    ) : (
                       <Btn variant="primary" onClick={createProject}>
-                        <Plus size={15} /> New project
+                        <Plus size={14} aria-hidden="true" /> New project
                       </Btn>
-                    </div>
+                    )}
                   </div>
-                ) : (
-                  <table className="w-full text-left">
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-line bg-panel-raised/40 text-[10px] uppercase tracking-[0.14em] text-text-dim">
-                        <th className="px-4 py-2 font-semibold">Project</th>
-                        <th className="px-3 py-2 font-semibold text-right w-24">Duration</th>
-                        <th className="px-3 py-2 font-semibold hidden md:table-cell w-36">Format</th>
-                        <th className="px-3 py-2 font-semibold text-right hidden lg:table-cell w-20">
+                      <tr className="border-b border-line bg-panel-raised/40">
+                        <th scope="col" className={HEAD}>
+                          Project
+                        </th>
+                        <th scope="col" className={`${HEAD} text-right w-24`}>
+                          Duration
+                        </th>
+                        <th scope="col" className={`${HEAD} hidden md:table-cell w-36`}>
+                          Format
+                        </th>
+                        <th scope="col" className={`${HEAD} text-right hidden lg:table-cell w-16`}>
                           Clips
                         </th>
-                        <th className="px-3 py-2 font-semibold text-right hidden xl:table-cell w-20">
+                        <th scope="col" className={`${HEAD} text-right hidden xl:table-cell w-16`}>
                           Media
                         </th>
-                        <th className="px-4 py-2 font-semibold text-right w-32">Modified</th>
+                        <th scope="col" className={`${HEAD} text-right w-28`}>
+                          Modified
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
-                      {projects.map((project) => (
+                      {filtered.map((project) => (
                         <ProjectRow key={project.id} project={project} onOpen={openEditor} />
                       ))}
                     </tbody>
                   </table>
-                )}
-              </div>
-            </section>
-            </div>
-
-            {/* Security rail ------------------------------------------- */}
-            <aside className="space-y-4">
-              <div className="rounded-md border border-line bg-panel overflow-hidden">
-                <div className="flex items-center gap-2 px-4 py-3 border-b border-line">
-                  <ShieldCheck size={14} className="text-accent" />
-                  <h2 className="text-sm font-semibold font-display">Secure Studio</h2>
                 </div>
+              )}
+            </section>
 
-                <div className="p-4">
-                  {status === "loading" ? (
-                    <Spinner label="Checking session…" />
-                  ) : status === "anon" ? (
-                    /* -------------------------------- signed out ------- */
-                    <div className="space-y-3.5">
-                      <p className="text-xs text-text-dim leading-relaxed">
-                        Sign in to manage keys, issue certificates, and sign or encrypt videos with
-                        a local public-key infrastructure.
+            {/* Context rail ------------------------------------------ */}
+            <aside className="space-y-6" aria-label="Session and security">
+              {status === "loading" ? (
+                <Spinner label="Checking session…" />
+              ) : status === "anon" ? (
+                <>
+                  <section>
+                    <h2 className="fw-label mb-2">Secure Studio</h2>
+                    <p className="text-xs text-text-dim leading-relaxed">
+                      Signing, encryption and certificate management need a local account. The
+                      editor and your projects stay available without one.
+                    </p>
+                    <Btn variant="primary" className="w-full mt-3" onClick={() => setView("studio")}>
+                      <ShieldCheck size={14} aria-hidden="true" /> Sign in
+                    </Btn>
+                  </section>
+
+                  <section>
+                    <h2 className="fw-label mb-2">How it works</h2>
+                    <dl className="text-xs border-t border-line">
+                      {[
+                        ["Keys", "Generated in this browser"],
+                        ["Certificates", "Issued by the local CA"],
+                        ["Audit", "Every action recorded"],
+                      ].map(([term, detail]) => (
+                        <div
+                          key={term}
+                          className="flex items-baseline justify-between gap-3 py-1.5 border-b border-line"
+                        >
+                          <dt className="text-text-dim shrink-0">{term}</dt>
+                          <dd className="text-text text-right">{detail}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                </>
+              ) : (
+                <>
+                  <section>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <h2 className="fw-label">Session</h2>
+                      <span className="flex items-center gap-1.5 text-[11px] text-text-dim">
+                        <span className="w-1.5 h-1.5 rounded-full bg-ok" aria-hidden="true" />
+                        Active
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium truncate">{user?.username}</p>
+                    <p className="text-[11px] text-text-dim mt-0.5">
+                      Local account · HttpOnly session cookie
+                    </p>
+                    <div className="flex items-center gap-2 mt-3">
+                      <Btn className="flex-1" onClick={() => setPage("vault")}>
+                        Open vault
+                      </Btn>
+                      <Btn className="flex-1" onClick={() => setPage("activity")}>
+                        Activity
+                      </Btn>
+                    </div>
+                  </section>
+
+                  <section>
+                    <h2 className="fw-label mb-2">Security records</h2>
+                    {statsError ? (
+                      <p className="text-[11px] text-warn leading-relaxed">
+                        Local API unreachable — counters unavailable. Start it with{" "}
+                        <code className="fw-mono">npm run server</code>.
                       </p>
-                      <ul className="space-y-1.5">
-                        {[
-                          "Keys generated in this browser, never uploaded",
-                          "X.509 certificates from a local CA",
-                          "Every action written to an audit log",
-                        ].map((line) => (
-                          <li key={line} className="flex items-start gap-2 text-xs text-text-dim">
-                            <Check size={13} className="text-accent shrink-0 mt-0.5" />
-                            {line}
+                    ) : stats ? (
+                      <dl className="text-xs border-t border-line">
+                        {(
+                          [
+                            ["Key pairs", String(stats.keyPairs)],
+                            ["Certificates", `${stats.activeCertificates} of ${stats.certificates} active`],
+                            ["Signed videos", String(stats.signedVideos)],
+                            ["Encrypted packages", String(stats.encryptedVideos)],
+                          ] as const
+                        ).map(([term, value]) => (
+                          <div
+                            key={term}
+                            className="flex items-baseline justify-between gap-3 py-1.5 border-b border-line"
+                          >
+                            <dt className="text-text-dim">{term}</dt>
+                            <dd className="text-text tabular-nums text-right">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <Spinner label="Loading counters…" />
+                    )}
+                  </section>
+
+                  <section>
+                    <div className="flex items-baseline justify-between gap-2 mb-1">
+                      <h2 className="fw-label">Recent activity</h2>
+                      <button
+                        type="button"
+                        onClick={() => setPage("activity")}
+                        className="text-[11px] text-text-dim hover:text-text rounded-sm"
+                      >
+                        View all
+                      </button>
+                    </div>
+                    {stats && stats.recentAudit.length > 0 ? (
+                      <ul className="text-xs">
+                        {stats.recentAudit.slice(0, 5).map((entry) => (
+                          <li
+                            key={entry.id}
+                            className="flex items-center gap-2 py-1.5 border-b border-line last:border-0"
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                entry.result === "success" ? "bg-ok" : "bg-bad"
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span className="fw-mono text-text shrink-0 max-w-[96px] truncate">
+                              {entry.action}
+                            </span>
+                            <span className="flex-1" />
+                            <span className="text-[11px] text-text-dim tabular-nums shrink-0">
+                              {relTime(entry.timestamp)}
+                            </span>
                           </li>
                         ))}
                       </ul>
-                      <Btn variant="primary" className="w-full" onClick={() => setView("studio")}>
-                        Sign in to Secure Studio
-                      </Btn>
-                    </div>
-                  ) : (
-                    /* -------------------------------- signed in -------- */
-                    <div className="space-y-3.5">
-                      {statsError ? (
-                        <p className="text-[11px] text-signal leading-relaxed">
-                          Local API unreachable — counters unavailable ({statsError}). Start it with{" "}
-                          <code className="font-mono">npm run server</code>.
-                        </p>
-                      ) : null}
-
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-full bg-accent/15 border border-accent/40 flex items-center justify-center text-accent text-xs font-semibold uppercase">
-                          {user?.username?.charAt(0)}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium truncate">{user?.username}</p>
-                          <p className="text-[11px] text-text-dim">signed in · local session</p>
-                        </div>
-                      </div>
-
-                      {stats ? (
-                        <div className="border-t border-line pt-1">
-                          {(
-                            [
-                              ["Key pairs", String(stats.keyPairs)],
-                              [
-                                "Certificates",
-                                `${stats.activeCertificates}/${stats.certificates}`,
-                              ],
-                              ["Signed videos", String(stats.signedVideos)],
-                              ["Encrypted packages", String(stats.encryptedVideos)],
-                            ] as const
-                          ).map(([label, value]) => (
-                            <div
-                              key={label}
-                              className="flex items-center justify-between py-1.5 border-b border-line/60 last:border-0"
-                            >
-                              <span className="text-xs text-text-dim">{label}</span>
-                              <span className="text-sm font-display font-semibold tabular-nums">
-                                {value}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      ) : !statsError ? (
-                        <div className="border-t border-line pt-3">
-                          <Spinner label="Loading counters…" />
-                        </div>
-                      ) : null}
-
-                      <Btn variant="primary" className="w-full" onClick={() => setPage("vault")}>
-                        Open Secure Vault
-                      </Btn>
-
-                      <div className="grid grid-cols-3 gap-1.5">
-                        {(
-                          [
-                            { page: "lab" as StudioPage, label: "Lab", icon: FlaskConical },
-                            { page: "activity" as StudioPage, label: "Activity", icon: Activity },
-                            { page: "sign" as StudioPage, label: "Sign", icon: ShieldCheck },
-                          ]
-                        ).map(({ page, label, icon: Icon }) => (
-                          <button
-                            key={page}
-                            onClick={() => setPage(page)}
-                            className="flex items-center justify-center gap-1.5 rounded-md border border-line bg-panel-raised hover:bg-line/60 text-xs font-medium py-1.5 transition-colors"
-                          >
-                            <Icon size={12} className="text-text-dim" />
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Recent activity (signed in only) -------------------- */}
-              {status === "authed" && stats && stats.recentAudit.length > 0 ? (
-                <div className="rounded-md border border-line bg-panel overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-line">
-                    <div className="flex items-center gap-2">
-                      <Vault size={14} className="text-signal" />
-                      <h2 className="text-sm font-semibold font-display">Recent activity</h2>
-                    </div>
-                    <button
-                      onClick={() => setPage("activity")}
-                      className="text-[11px] text-accent hover:underline"
-                    >
-                      View all
-                    </button>
-                  </div>
-                  <ul className="px-4 py-2">
-                    {stats.recentAudit.slice(0, 5).map((entry) => (
-                      <li
-                        key={entry.id}
-                        className="flex items-center gap-2.5 py-1.5 border-b border-line/50 last:border-0 text-xs"
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                            entry.result === "success" ? "bg-emerald-400" : "bg-red-400"
-                          }`}
-                        />
-                        <span className="font-mono text-[11px] text-accent shrink-0">
-                          {entry.action}
-                        </span>
-                        <span className="truncate flex-1 text-text-dim">
-                          {entry.details ?? entry.resourceType ?? ""}
-                        </span>
-                        <span className="text-text-dim/70 shrink-0 tabular-nums">
-                          {relTime(entry.timestamp)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
+                    ) : (
+                      <p className="text-[11px] text-text-dim py-1.5">
+                        {stats ? "No actions recorded yet." : "Waiting for the local API…"}
+                      </p>
+                    )}
+                  </section>
+                </>
+              )}
             </aside>
           </div>
 
-          {/* Footer note ------------------------------------------------ */}
           <p className="text-[11px] text-text-dim/70 leading-relaxed border-t border-line mt-6 pt-3">
-            All local: projects in IndexedDB, accounts and records in SQLite, private keys as
-            non-extractable CryptoKeys in this browser. No cloud services.
+            Projects: IndexedDB · Accounts and audit records: local SQLite · Private keys:
+            non-extractable CryptoKeys in this browser.
           </p>
         </div>
       </main>

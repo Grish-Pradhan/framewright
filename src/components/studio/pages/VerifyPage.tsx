@@ -154,8 +154,8 @@ export default function VerifyPage() {
       </Card>
 
       {(local || server) && (
-        <div className={`flex items-center gap-3 px-4 py-3 rounded-md border-l-2 ${bothOk ? "border-l-emerald-400 border border-emerald-500/25 bg-emerald-500/5" : "border-l-red-400 border border-red-500/25 bg-red-500/5"}`}>
-          {bothOk ? <ShieldCheck size={18} className="text-emerald-400" /> : <ShieldX size={18} className="text-red-400" />}
+        <div className={`flex items-center gap-3 px-4 py-3 rounded-md border-l-2 ${bothOk ? "border-l-ok border border-ok/25 bg-ok/5" : "border-l-bad border border-bad/25 bg-bad/5"}`}>
+          {bothOk ? <ShieldCheck size={18} className="text-ok" /> : <ShieldX size={18} className="text-bad" />}
           <div className="min-w-0">
             <p className="text-sm font-semibold">
               {bothOk
@@ -221,7 +221,7 @@ export default function VerifyPage() {
                 <div className="text-[11px] text-text-dim space-y-0.5 border-t border-line pt-2">
                   <p>
                     Certificate status:{" "}
-                    <span className={server.certificate.valid ? "text-emerald-400" : "text-red-400"}>
+                    <span className={server.certificate.valid ? "text-ok" : "text-bad"}>
                       {server.certificate.reason}
                     </span>
                   </p>
@@ -267,7 +267,7 @@ export default function VerifyPage() {
                   <td className="py-1.5 pr-3">
                     <Badge tone={entry.result === "valid" ? "ok" : "bad"}>{entry.result}</Badge>
                   </td>
-                  <td className="py-1.5 pr-3 font-mono text-[10px] text-text-dim">
+                  <td className="py-1.5 pr-3 fw-mono text-[11px] text-text-dim">
                     {entry.packageId ? <Fingerprint value={entry.packageId} bytes={8} /> : "—"}
                   </td>
                   <td className="py-1.5 text-text-dim">{entry.reason ?? "—"}</td>

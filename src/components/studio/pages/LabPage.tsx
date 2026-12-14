@@ -131,12 +131,12 @@ export default function LabPage() {
 
 function SimulationCard({ sim }: { sim: LabSimulation }) {
   return (
-    <div className="border border-line rounded-lg overflow-hidden">
+    <div className="border border-line rounded overflow-hidden">
       <div className="flex items-center gap-2 px-3 py-2 bg-panel-raised">
         {sim.passed ? (
-          <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+          <CheckCircle2 size={15} className="text-ok shrink-0" />
         ) : (
-          <XCircle size={15} className="text-red-400 shrink-0" />
+          <XCircle size={15} className="text-bad shrink-0" />
         )}
         <span className="text-xs font-semibold flex-1 min-w-0 truncate">{sim.title}</span>
         <Badge tone="info">{sim.category}</Badge>
@@ -149,9 +149,9 @@ function SimulationCard({ sim }: { sim: LabSimulation }) {
           {sim.steps.map((step, index) => (
             <li key={index} className="flex items-start gap-1.5 text-[11px]">
               {step.ok ? (
-                <CheckCircle2 size={12} className="text-emerald-400 mt-0.5 shrink-0" />
+                <CheckCircle2 size={12} className="text-ok mt-0.5 shrink-0" />
               ) : (
-                <XCircle size={12} className="text-red-400 mt-0.5 shrink-0" />
+                <XCircle size={12} className="text-bad mt-0.5 shrink-0" />
               )}
               <span className="min-w-0">
                 <span className="font-medium">{step.label}</span>

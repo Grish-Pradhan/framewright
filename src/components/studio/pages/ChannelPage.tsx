@@ -465,7 +465,7 @@ export default function ChannelPage() {
                     <span className="flex-1 truncate">
                       {entry.initiatorUsername} ↔ {entry.recipientUsername}
                     </span>
-                    <span className="text-text-dim font-mono text-[10px]">{shortId(entry.id, 8)}</span>
+                    <span className="text-text-dim fw-mono text-[11px]">{shortId(entry.id, 8)}</span>
                     <Badge
                       tone={
                         entry.status === "active"
@@ -556,7 +556,7 @@ export default function ChannelPage() {
                                       {formatTime(message.createdAt)}
                                     </p>
                                     {message.failed ? (
-                                      <span className="text-red-400">
+                                      <span className="text-bad">
                                         Could not decrypt — wrong key or tampered ciphertext.
                                       </span>
                                     ) : (

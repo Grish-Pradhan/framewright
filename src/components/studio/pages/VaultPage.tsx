@@ -13,22 +13,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  ArrowUpRight,
-  BadgeCheck,
-  Clock,
-  Download,
-  FileCheck2,
-  FileVideo,
-  KeyRound,
-  Lock,
-  Package,
-  RefreshCw,
-  ShieldCheck,
-  Trash2,
-  Upload,
-  Vault,
-} from "lucide-react";
+import { ArrowUpRight, Download, RefreshCw, Trash2, Upload } from "lucide-react";
 import { useAuth } from "../../../lib/security/authStore";
 import { useAppView } from "../../../lib/security/appView";
 import { apiDelete, apiDownload, apiGet, apiPost, ApiError } from "../../../lib/security/api";
@@ -64,16 +49,11 @@ import {
 
 /* ------------------------------------------------------------ small pieces */
 
-function SectionTitle({ icon: Icon, title, hint }: { icon: typeof Lock; title: string; hint?: string }) {
+function SectionTitle({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="flex items-center gap-2 mb-3">
-      <span className="w-6 h-6 rounded-md bg-signal/10 border border-signal/30 flex items-center justify-center">
-        <Icon size={13} className="text-signal" />
-      </span>
-      <div>
-        <h2 className="text-sm font-display font-semibold leading-none">{title}</h2>
-        {hint ? <p className="text-[10px] text-text-dim mt-1">{hint}</p> : null}
-      </div>
+    <div className="mb-2">
+      <h2 className="text-sm font-semibold tracking-[-0.005em]">{title}</h2>
+      {hint ? <p className="text-[11px] text-text-dim mt-0.5">{hint}</p> : null}
     </div>
   );
 }
@@ -216,30 +196,25 @@ export default function VaultPage() {
   /* ------------------------------------------------------------- render */
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4">
+    <div className="mx-auto w-full max-w-5xl space-y-5">
       {/* Header ---------------------------------------------------------- */}
       <div className="flex items-start justify-between gap-4 pb-4 border-b border-line">
-        <div className="flex items-start gap-3">
-          <div className="mt-0.5 w-9 h-9 rounded-md bg-panel-raised border border-line flex items-center justify-center shrink-0">
-            <Vault size={16} className="text-signal" />
-          </div>
-          <div>
-            <h1 className="font-display text-[17px] font-semibold tracking-tight">Secure Vault</h1>
-            <p className="text-xs text-text-dim mt-1 leading-relaxed max-w-2xl">
-              Keys held in this browser, CA-issued certificates, signed footage and packages addressed to you.
-              Private key material is stored as non-extractable CryptoKeys and never leaves this machine.
-            </p>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[11px] text-text-dim tabular-nums">
-              <span><span className="text-text font-medium">{keys.length}</span> key pair{keys.length === 1 ? "" : "s"}</span>
-              <span><span className="text-text font-medium">{activeCerts.length}</span> active cert{activeCerts.length === 1 ? "" : "s"}</span>
-              <span><span className="text-text font-medium">{backupCount}</span> backup{backupCount === 1 ? "" : "s"}</span>
-              <span><span className="text-text font-medium">{signed.length}</span> signed</span>
-              <span><span className="text-text font-medium">{received.length}</span> received</span>
-            </div>
+        <div className="min-w-0">
+          <h1 className="text-lg font-semibold tracking-[-0.01em]">Secure Vault</h1>
+          <p className="text-xs text-text-dim mt-1 leading-relaxed max-w-2xl">
+            Keys held in this browser, CA-issued certificates, signed footage and packages addressed to you.
+            Private key material is stored as non-extractable CryptoKeys and never leaves this machine.
+          </p>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2.5 text-[11px] text-text-dim tabular-nums">
+            <span><span className="text-text font-medium">{keys.length}</span> key pair{keys.length === 1 ? "" : "s"}</span>
+            <span><span className="text-text font-medium">{activeCerts.length}</span> active cert{activeCerts.length === 1 ? "" : "s"}</span>
+            <span><span className="text-text font-medium">{backupCount}</span> backup{backupCount === 1 ? "" : "s"}</span>
+            <span><span className="text-text font-medium">{signed.length}</span> signed</span>
+            <span><span className="text-text font-medium">{received.length}</span> received</span>
           </div>
         </div>
         <Btn onClick={() => void refresh()} title="Refresh the vault" className="shrink-0">
-          <RefreshCw size={13} /> Refresh
+          <RefreshCw size={13} aria-hidden="true" /> Refresh
         </Btn>
       </div>
 
@@ -254,18 +229,18 @@ export default function VaultPage() {
 
       {/* Key holdings ------------------------------------------------------ */}
       <div>
-        <SectionTitle icon={KeyRound} title="Key holdings" hint="Generated in this browser · private material is non-extractable" />
+        <SectionTitle title="Key holdings" hint="Generated in this browser · private material is non-extractable" />
         {loaded && keys.length === 0 ? (
           <Card>
             <EmptyState
               title="The vault is empty"
               hint="Generate a signing and an encryption key in Key Management — they will appear here."
+              action={
+                <Btn variant="primary" onClick={() => setPage("keys")}>
+                  Open Key Management
+                </Btn>
+              }
             />
-            <div className="mt-2 flex justify-center">
-              <Btn variant="primary" onClick={() => setPage("keys")}>
-                Open Key Management
-              </Btn>
-            </div>
           </Card>
         ) : (
           <div className="grid md:grid-cols-2 gap-3">
@@ -273,53 +248,33 @@ export default function VaultPage() {
               const held = inVault(record);
               const isSigning = record.keyType === "signing";
               return (
-                <div
-                  key={record.id}
-                  className="group rounded-md border border-line bg-panel overflow-hidden transition-colors hover:border-line/80"
-                >
-                  <div className="flex items-start gap-3 px-4 pt-3.5">
-                    <span
-                      className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${
-                        isSigning
-                          ? "bg-accent/10 border-accent/30 text-accent"
-                          : "bg-signal/10 border-signal/30 text-signal"
-                      }`}
-                    >
-                      {isSigning ? <ShieldCheck size={17} /> : <Lock size={17} />}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="text-sm font-medium truncate">{record.label}</p>
-                        <Badge tone={isSigning ? "info" : "warn"}>{record.keyType}</Badge>
+                <div key={record.id} className="fw-panel rounded overflow-hidden">
+                  <div className="px-3.5 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-sm font-medium truncate">{record.label}</p>
+                          <Badge tone={isSigning ? "info" : "warn"}>{record.keyType}</Badge>
+                        </div>
+                        <p className="text-[11px] text-text-dim mt-1 fw-mono">{record.algorithm}</p>
                       </div>
-                      <p className="text-[11px] text-text-dim mt-0.5 font-mono">{record.algorithm}</p>
+                      <span className="text-[11px] text-text-dim tabular-nums shrink-0">
+                        {formatTime(record.createdAt)}
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5">
+                      <p className="text-[11px] text-text-dim mb-1">Fingerprint</p>
+                      <Fingerprint value={record.keyFingerprint} />
+                    </div>
+
+                    <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
+                      {held ? <Badge tone="ok">in this vault</Badge> : <Badge tone="bad">not in this browser</Badge>}
+                      {record.hasEncryptedBackup ? <Badge tone="ok">backed up</Badge> : <Badge tone="neutral">no backup</Badge>}
                     </div>
                   </div>
-                  <div className="px-4 pt-2.5">
-                    <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-text-dim/70">
-                      Fingerprint
-                    </div>
-                    <Fingerprint value={record.keyFingerprint} />
-                  </div>
-                  <div className="flex items-center gap-1.5 px-4 pt-2.5 flex-wrap">
-                    {held ? (
-                      <Badge tone="ok">
-                        <ShieldCheck size={11} /> in this vault
-                      </Badge>
-                    ) : (
-                      <Badge tone="bad">not in this browser</Badge>
-                    )}
-                    {record.hasEncryptedBackup ? (
-                      <Badge tone="ok">backed up</Badge>
-                    ) : (
-                      <Badge tone="neutral">no backup</Badge>
-                    )}
-                    <span className="text-[10px] text-text-dim/70 ml-auto">
-                      <Clock size={10} className="inline -mt-0.5 mr-1" />
-                      {formatTime(record.createdAt)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 px-4 py-3 mt-2 border-t border-line bg-panel-raised/50">
+
+                  <div className="flex items-center gap-1.5 px-3 py-2 border-t border-line bg-panel-raised/30">
                     <Btn
                       title="Export public key (PEM)"
                       onClick={() =>
@@ -329,7 +284,7 @@ export default function VaultPage() {
                         )
                       }
                     >
-                      <Download size={12} /> Public key
+                      <Download size={12} aria-hidden="true" /> Public key
                     </Btn>
                     {record.hasEncryptedBackup ? (
                       <Btn
@@ -341,12 +296,13 @@ export default function VaultPage() {
                           )
                         }
                       >
-                        <Download size={12} /> Backup
+                        <Download size={12} aria-hidden="true" /> Backup
                       </Btn>
                     ) : null}
                     <span className="flex-1" />
                     <Btn variant="danger" title="Delete key" onClick={() => void removeKey(record)}>
-                      <Trash2 size={12} />
+                      <Trash2 size={12} aria-hidden="true" />
+                      <span className="sr-only">Delete key</span>
                     </Btn>
                   </div>
                 </div>
@@ -357,30 +313,23 @@ export default function VaultPage() {
       </div>
 
       {/* Certificates + restore ------------------------------------------- */}
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid lg:grid-cols-3 gap-4 items-start">
         <div className="lg:col-span-2">
-          <SectionTitle icon={BadgeCheck} title="Certificates" hint="Issued by the local CA · checked on every operation" />
+          <SectionTitle title="Certificates" hint="Issued by the local CA · checked on every operation" />
           <Card>
             {certificates.length === 0 ? (
               <EmptyState title="No certificates yet" hint="Issue them for your keys in Certificate Manager." />
             ) : (
-              <ul className="space-y-1.5">
+              <ul className="divide-y divide-line border border-line rounded-sm">
                 {certificates.map((cert) => (
-                  <li
-                    key={cert.id}
-                    className="flex items-center gap-3 bg-panel-raised border border-line rounded-lg px-3 py-2"
-                  >
-                    <BadgeCheck
-                      size={15}
-                      className={cert.status === "active" ? "text-emerald-400 shrink-0" : "text-text-dim shrink-0"}
-                    />
+                  <li key={cert.id} className="flex items-center gap-3 px-3 py-2.5">
                     <div className="min-w-0 flex-1">
                       <p className="text-xs truncate">{cert.subject}</p>
-                      <p className="text-[10px] text-text-dim">
+                      <p className="text-[11px] text-text-dim mt-0.5">
                         {cert.purpose} · expires {formatTime(cert.expiresAt)}
                       </p>
                     </div>
-                    <Badge tone="info">{cert.source}</Badge>
+                    <Badge tone="neutral">{cert.source}</Badge>
                     <Badge tone={cert.status === "active" ? "ok" : cert.status === "revoked" ? "bad" : "warn"}>
                       {cert.status}
                     </Badge>
@@ -393,7 +342,7 @@ export default function VaultPage() {
                         )
                       }
                     >
-                      <Download size={12} />
+                      <Download size={12} aria-hidden="true" />
                     </Btn>
                   </li>
                 ))}
@@ -401,15 +350,15 @@ export default function VaultPage() {
             )}
             <div className="mt-3">
               <Btn onClick={() => setPage("certificates")}>
-                Manage certificates <ArrowUpRight size={12} />
+                Manage certificates <ArrowUpRight size={12} aria-hidden="true" />
               </Btn>
             </div>
           </Card>
         </div>
 
         <div>
-          <SectionTitle icon={Upload} title="Restore a key" hint="From a password-protected backup" />
-          <Card className="h-full">
+          <SectionTitle title="Restore a key" hint="From a password-protected backup" />
+          <Card>
             <div className="space-y-3">
               <FilePicker
                 label="Backup file"
@@ -432,9 +381,9 @@ export default function VaultPage() {
                 disabled={!backupFile || restoreBusy}
                 className="w-full"
               >
-                <Upload size={13} /> Restore into vault
+                <Upload size={13} aria-hidden="true" /> Restore into vault
               </Btn>
-              <p className="text-[10px] text-text-dim leading-relaxed">
+              <p className="text-[11px] text-text-dim leading-relaxed">
                 PBKDF2-SHA-256 (600k) + AES-256-GCM with an authenticated header — a wrong password or a modified
                 file fails closed.
               </p>
@@ -446,42 +395,36 @@ export default function VaultPage() {
       {/* Protected files --------------------------------------------------- */}
       <div className="grid md:grid-cols-2 gap-4">
         <div>
-          <SectionTitle icon={FileCheck2} title="Signed footage" hint="Integrity-protected video records" />
+          <SectionTitle title="Signed footage" hint="Integrity-protected video records" />
           <Card>
             {signed.length === 0 ? (
               <EmptyState title="Nothing signed yet" hint="Sign a video to store it here." />
             ) : (
-              <ul className="space-y-1.5">
+              <ul className="divide-y divide-line border border-line rounded-sm">
                 {signed.slice(0, 6).map((entry) => (
-                  <li key={entry.id} className="flex items-center gap-2.5 bg-panel-raised border border-line rounded-lg px-3 py-2">
-                    <FileVideo size={14} className="text-accent shrink-0" />
+                  <li key={entry.id} className="flex items-center gap-3 px-3 py-2">
                     <div className="min-w-0 flex-1">
                       <p className="text-xs truncate">{entry.originalFilename}</p>
-                      <p className="text-[10px] text-text-dim">
+                      <p className="text-[11px] text-text-dim mt-0.5">
                         {formatBytes(entry.fileSize)} · {formatTime(entry.signedAt)}
                       </p>
                     </div>
                     <Btn
                       title="Download video"
-                      onClick={() =>
-                        void apiDownload(`/api/signed-videos/${entry.id}/video`, entry.originalFilename)
-                      }
+                      onClick={() => void apiDownload(`/api/signed-videos/${entry.id}/video`, entry.originalFilename)}
                     >
-                      <Download size={12} />
+                      <Download size={12} aria-hidden="true" />
                     </Btn>
                     <Btn
                       title="Download signature package"
                       onClick={() =>
-                        void apiDownload(
-                          `/api/signed-videos/${entry.id}/signature`,
-                          `${entry.originalFilename}.fwsig`
-                        )
+                        void apiDownload(`/api/signed-videos/${entry.id}/signature`, `${entry.originalFilename}.fwsig`)
                       }
                     >
                       .fwsig
                     </Btn>
                     <Btn variant="danger" title="Delete record" onClick={() => void removeSigned(entry.id)}>
-                      <Trash2 size={12} />
+                      <Trash2 size={12} aria-hidden="true" />
                     </Btn>
                   </li>
                 ))}
@@ -497,33 +440,31 @@ export default function VaultPage() {
         </div>
 
         <div>
-          <SectionTitle icon={Lock} title="Packages for you" hint="Encrypted — only your vault key opens them" />
+          <SectionTitle title="Packages for you" hint="Encrypted — only your vault key opens them" />
           <Card>
             {received.length === 0 ? (
               <EmptyState title="No packages addressed to you" hint="Ask someone to encrypt a video to your certificate." />
             ) : (
-              <ul className="space-y-1.5">
+              <ul className="divide-y divide-line border border-line rounded-sm">
                 {received.slice(0, 6).map((entry) => (
-                  <li key={entry.id} className="flex items-center gap-2.5 bg-panel-raised border border-line rounded-lg px-3 py-2">
-                    <Package size={14} className="text-signal shrink-0" />
+                  <li key={entry.id} className="flex items-center gap-3 px-3 py-2">
                     <div className="min-w-0 flex-1">
                       <p className="text-xs truncate">
-                        {entry.originalFilename} <span className="text-text-dim">from {entry.senderUsername ?? "?"}</span>
+                        {entry.originalFilename}{" "}
+                        <span className="text-text-dim">from {entry.senderUsername ?? "?"}</span>
                       </p>
-                      <p className="text-[10px] text-text-dim">
+                      <p className="text-[11px] text-text-dim mt-0.5">
                         {formatBytes(entry.fileSize)} · {entry.status}
                       </p>
                     </div>
                     <Btn
                       title="Download package"
-                      onClick={() =>
-                        void apiDownload(`/api/encrypted-videos/${entry.id}/package`, `${entry.packageId}.fwenc`)
-                      }
+                      onClick={() => void apiDownload(`/api/encrypted-videos/${entry.id}/package`, `${entry.packageId}.fwenc`)}
                     >
-                      <Download size={12} />
+                      <Download size={12} aria-hidden="true" />
                     </Btn>
                     <Btn variant="danger" title="Delete package" onClick={() => void removeReceived(entry.id)}>
-                      <Trash2 size={12} />
+                      <Trash2 size={12} aria-hidden="true" />
                     </Btn>
                   </li>
                 ))}
@@ -542,12 +483,12 @@ export default function VaultPage() {
       </div>
 
       {/* Footer note -------------------------------------------------------- */}
-      <p className="text-[11px] text-text-dim/80 leading-relaxed border-t border-line pt-3">
+      <p className="text-[11px] text-text-dim/70 leading-relaxed border-t border-line pt-3">
         The vault is a window onto two stores: public records in the local database (keys, certificates, files) and
-        your non-extractable private keys in this browser's <code>framewright-security</code> IndexedDB. Private key
-        bytes never appear in this page, in the database, or in any API response. For generation with a backup
+        your non-extractable private keys in this browser's <code className="fw-mono">framewright-security</code> IndexedDB.
+        Private key bytes never appear in this page, in the database, or in any API response. For generation with a backup
         password, open{" "}
-        <button className="text-signal hover:underline" onClick={() => setPage("keys")}>
+        <button type="button" className="text-accent hover:underline rounded-sm" onClick={() => setPage("keys")}>
           Key Management
         </button>
         .

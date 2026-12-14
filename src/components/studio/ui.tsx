@@ -1,9 +1,13 @@
 /**
  * Shared UI primitives for the Security Studio.
  *
- * Everything here uses the existing Framewright design tokens (`bg-panel`,
- * `border-line`, `text-text-dim`, `bg-accent`, …) so the Studio is visually
- * part of the same product as the editor.
+ * Everything here is built on the product tokens (`bg-panel`, `border-line`,
+ * `text-text-dim`, `text-accent`, …) so the Studio and the editor read as one
+ * application.  The visual rules are deliberately narrow:
+ *
+ *   - one 18 / 14 / 12 / 11 type scale, sentence case except table heads
+ *   - 30 px controls, 4 px radius, hairline borders, no shadows or gradients
+ *   - accent colour is reserved for interactive and selected states
  */
 
 import { useState, type ReactNode } from "react";
@@ -12,11 +16,24 @@ import type { SignatureCheck } from "../../../shared/types";
 
 /* ------------------------------------------------------------------ layout */
 
-export function PageHeader({ title, subtitle }: { title: string; subtitle?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  actions,
+}: {
+  title: string;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+}) {
   return (
-    <div className="mb-5 pb-4 border-b border-line">
-      <h1 className="font-display text-[17px] font-semibold tracking-tight">{title}</h1>
-      {subtitle ? <p className="text-xs text-text-dim mt-1.5 max-w-2xl leading-relaxed">{subtitle}</p> : null}
+    <div className="flex items-start justify-between gap-6 pb-4 mb-5 border-b border-line">
+      <div className="min-w-0">
+        <h1 className="text-lg font-semibold tracking-[-0.01em] leading-tight">{title}</h1>
+        {subtitle ? (
+          <p className="text-xs text-text-dim mt-1.5 max-w-2xl leading-relaxed">{subtitle}</p>
+        ) : null}
+      </div>
+      {actions ? <div className="shrink-0 flex items-center gap-2 pt-0.5">{actions}</div> : null}
     </div>
   );
 }
@@ -33,14 +50,14 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`fw-panel rounded-md overflow-hidden ${className}`}>
-      {(title || action) && (
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-line">
-          <h2 className="text-[13px] font-semibold font-display tracking-tight">{title}</h2>
+    <section className={`fw-panel rounded overflow-hidden ${className}`}>
+      {title || action ? (
+        <div className="flex items-center justify-between gap-3 h-9 pl-3.5 pr-2 border-b border-line bg-panel-raised/40">
+          <h2 className="text-sm font-semibold tracking-[-0.005em] truncate">{title}</h2>
           {action}
         </div>
-      )}
-      <div className="p-4">{children}</div>
+      ) : null}
+      <div className="p-3.5">{children}</div>
     </section>
   );
 }
@@ -50,10 +67,10 @@ export function Card({
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-accent hover:bg-accent/90 text-white",
-  secondary: "bg-panel-raised hover:bg-line/60 text-text border border-line",
-  ghost: "text-text-dim hover:text-text hover:bg-panel-raised",
-  danger: "bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30",
+  primary: "bg-accent-strong text-white hover:bg-[#2a60cf] border border-transparent",
+  secondary: "bg-transparent text-text border border-line hover:bg-panel-raised hover:border-line-strong",
+  ghost: "text-text-dim hover:text-text hover:bg-panel-raised border border-transparent",
+  danger: "bg-transparent text-bad border border-bad/35 hover:bg-bad/10",
 };
 
 export function Btn({
@@ -68,9 +85,11 @@ export function Btn({
     <button
       {...rest}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-1.5 text-sm font-medium px-3.5 py-1.5 rounded-md disabled:opacity-40 disabled:cursor-not-allowed ${buttonVariants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 h-[30px] px-3 text-xs font-medium rounded-sm whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${buttonVariants[variant]} ${className}`}
     >
-      {loading ? <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : null}
+      {loading ? (
+        <span className="w-3 h-3 border-[1.5px] border-current border-t-transparent rounded-full animate-spin" />
+      ) : null}
       {children}
     </button>
   );
@@ -80,17 +99,31 @@ export function Btn({
 
 type Tone = "ok" | "bad" | "warn" | "info" | "neutral";
 
-const toneStyles: Record<Tone, string> = {
-  ok: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-  bad: "bg-red-500/15 text-red-400 border-red-500/30",
-  warn: "bg-signal/15 text-signal border-signal/30",
-  info: "bg-accent/15 text-accent border-accent/30",
-  neutral: "bg-panel-raised text-text-dim border-line",
+const toneText: Record<Tone, string> = {
+  ok: "text-ok",
+  bad: "text-bad",
+  warn: "text-warn",
+  info: "text-accent",
+  neutral: "text-text-dim",
 };
 
+const toneBg: Record<Tone, string> = {
+  ok: "bg-ok/10",
+  bad: "bg-bad/10",
+  warn: "bg-warn/10",
+  info: "bg-accent/10",
+  neutral: "bg-panel-raised",
+};
+
+/** Small status label. A leading dot is rendered for semantic tones so the
+ *  state is never carried by colour alone. */
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
+  const dot = tone !== "neutral" && tone !== "info";
   return (
-    <span className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded border ${toneStyles[tone]}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 text-[11px] font-medium leading-4 px-1.5 rounded-sm ${toneText[tone]} ${toneBg[tone]}`}
+    >
+      {dot ? <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" aria-hidden="true" /> : null}
       {children}
     </span>
   );
@@ -99,7 +132,7 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
 /* ------------------------------------------------------------------ inputs */
 
 const inputClass =
-  "w-full bg-panel-raised border border-line rounded-md px-2.5 py-1.5 text-sm text-text outline-none focus:border-accent placeholder:text-text-dim/60";
+  "w-full bg-panel border border-line rounded-sm px-2.5 h-[30px] text-sm text-text outline-none focus:border-accent placeholder:text-text-dim/55";
 
 export function Field({
   label,
@@ -111,10 +144,10 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block space-y-1">
-      <span className="text-xs font-medium text-text-dim">{label}</span>
+    <label className="block space-y-1.5">
+      <span className="block text-[11px] font-medium text-text-dim">{label}</span>
       {children}
-      {hint ? <span className="block text-[11px] text-text-dim/80">{hint}</span> : null}
+      {hint ? <span className="block text-[11px] text-text-dim/80 leading-snug">{hint}</span> : null}
     </label>
   );
 }
@@ -144,23 +177,23 @@ export function FilePicker({
 }) {
   return (
     <div>
-      <span className="text-xs font-medium text-text-dim">{label}</span>
+      <span className="block text-[11px] font-medium text-text-dim mb-1.5">{label}</span>
       <label
-        className={`mt-1 flex items-center gap-3 rounded-md border border-dashed px-3 py-3 cursor-pointer transition-colors ${
-          file ? "border-accent/50 bg-accent/5" : "border-line bg-panel-raised hover:border-accent/40"
+        className={`flex items-center gap-3 rounded-sm border border-dashed px-3 py-2.5 cursor-pointer transition-colors ${
+          file ? "border-accent/50 bg-accent/5" : "border-line bg-panel hover:border-line-strong"
         }`}
       >
-        <FileUp size={16} className={file ? "text-accent" : "text-text-dim"} />
+        <FileUp size={15} className={file ? "text-accent" : "text-text-dim"} aria-hidden="true" />
         <span className="min-w-0 flex-1">
           <span className="block text-sm truncate">{file ? file.name : "Choose a file…"}</span>
-          <span className="block text-[11px] text-text-dim">
+          <span className="block text-[11px] text-text-dim mt-0.5">
             {file ? `${formatBytes(file.size)}${hint ? ` — ${hint}` : ""}` : (hint ?? "Click to browse")}
           </span>
         </span>
         {file ? (
           <button
             type="button"
-            className="text-[11px] text-text-dim hover:text-text px-2 py-1"
+            className="text-[11px] text-text-dim hover:text-text px-1.5 py-1 rounded-sm hover:bg-panel-raised"
             onClick={(event) => {
               event.preventDefault();
               onFile(null);
@@ -189,11 +222,21 @@ export function Notice({
   tone?: Tone;
   children: ReactNode;
 }) {
-  const Icon = tone === "bad" ? XCircle : tone === "warn" ? AlertTriangle : tone === "ok" ? CheckCircle2 : ShieldAlert;
+  const Icon =
+    tone === "bad" ? XCircle : tone === "warn" ? AlertTriangle : tone === "ok" ? CheckCircle2 : ShieldAlert;
+  const rule: Record<Tone, string> = {
+    ok: "border-l-ok",
+    bad: "border-l-bad",
+    warn: "border-l-warn",
+    info: "border-l-accent",
+    neutral: "border-l-line-strong",
+  };
   return (
-    <div className={`flex items-start gap-2 rounded-md border px-3 py-2 text-xs leading-relaxed ${toneStyles[tone]}`}>
-      <Icon size={14} className="mt-0.5 shrink-0" />
-      <div className="min-w-0">{children}</div>
+    <div
+      className={`flex items-start gap-2 border-l-2 pl-2.5 pr-3 py-2 text-xs leading-relaxed rounded-r-sm ${rule[tone]} ${toneBg[tone]}`}
+    >
+      <Icon size={14} className={`mt-[1px] shrink-0 ${toneText[tone]}`} aria-hidden="true" />
+      <div className="min-w-0 text-text">{children}</div>
     </div>
   );
 }
@@ -201,17 +244,18 @@ export function Notice({
 export function Spinner({ label = "Working…" }: { label?: string }) {
   return (
     <div className="flex items-center gap-2 text-xs text-text-dim">
-      <span className="w-3.5 h-3.5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+      <span className="w-3 h-3 border-[1.5px] border-accent border-t-transparent rounded-full animate-spin" />
       {label}
     </div>
   );
 }
 
-export function EmptyState({ title, hint }: { title: string; hint?: string }) {
+export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
   return (
-    <div className="text-center py-8">
+    <div className="py-7 text-center">
       <p className="text-sm text-text-dim">{title}</p>
-      {hint ? <p className="text-[11px] text-text-dim/70 mt-1">{hint}</p> : null}
+      {hint ? <p className="text-[11px] text-text-dim/75 mt-1 max-w-sm mx-auto leading-relaxed">{hint}</p> : null}
+      {action ? <div className="mt-3 flex justify-center">{action}</div> : null}
     </div>
   );
 }
@@ -224,9 +268,9 @@ export function Checks({ checks }: { checks: SignatureCheck[] }) {
       {checks.map((check, index) => (
         <li key={`${check.name}-${index}`} className="flex items-start gap-2 text-xs">
           {check.passed ? (
-            <CheckCircle2 size={13} className="text-emerald-400 mt-0.5 shrink-0" />
+            <CheckCircle2 size={13} className="text-ok mt-0.5 shrink-0" aria-hidden="true" />
           ) : (
-            <XCircle size={13} className="text-red-400 mt-0.5 shrink-0" />
+            <XCircle size={13} className="text-bad mt-0.5 shrink-0" aria-hidden="true" />
           )}
           <span className="min-w-0">
             <span className="font-medium">{check.name}</span>
@@ -247,17 +291,18 @@ export function Fingerprint({ value, bytes = 16 }: { value: string; bytes?: numb
   return (
     <button
       type="button"
-      title={value}
+      title={`Copy full fingerprint: ${value}`}
       onClick={() => {
         void navigator.clipboard.writeText(value).then(() => {
           setCopied(true);
           setTimeout(() => setCopied(false), 1200);
         });
       }}
-      className="inline-flex items-center gap-1 font-mono text-[11px] text-text-dim hover:text-text"
+      className="inline-flex items-center gap-1 fw-mono text-text-dim hover:text-text rounded-sm"
     >
       {shown}
-      <Copy size={11} className={copied ? "text-emerald-400" : ""} />
+      <Copy size={11} className={copied ? "text-ok" : "opacity-60"} aria-hidden="true" />
+      <span className="sr-only">{copied ? "Copied" : "Copy fingerprint"}</span>
     </button>
   );
 }

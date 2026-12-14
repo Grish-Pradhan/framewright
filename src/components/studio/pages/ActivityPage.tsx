@@ -109,7 +109,7 @@ export default function ActivityPage() {
                   <td className="py-1.5 pr-3">
                     <Badge tone={entry.result === "success" ? "ok" : "bad"}>{entry.result}</Badge>
                   </td>
-                  <td className="py-1.5 pr-3 font-mono text-[11px] text-accent whitespace-nowrap">{entry.action}</td>
+                  <td className="py-1.5 pr-3 fw-mono text-accent whitespace-nowrap">{entry.action}</td>
                   <td className="py-1.5 pr-3 text-text-dim whitespace-nowrap">
                     {entry.resourceType ?? "—"}
                     {entry.resourceId ? ` ${shortId(entry.resourceId, 6)}` : ""}

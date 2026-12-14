@@ -233,7 +233,7 @@ export default function CertificatesPage() {
               <span className="text-text-dim">Subject:</span> {ca.subject}
             </span>
             <span>
-              <span className="text-text-dim">Serial:</span> <span className="font-mono">{ca.serialNumber}</span>
+              <span className="text-text-dim">Serial:</span> <span className="fw-mono">{ca.serialNumber}</span>
             </span>
             <span>
               <span className="text-text-dim">Fingerprint:</span> <Fingerprint value={ca.fingerprint} />
@@ -263,7 +263,7 @@ export default function CertificatesPage() {
                   className="w-full flex items-center gap-3 px-3 py-2 bg-panel-raised hover:bg-line/40 text-left text-xs"
                   onClick={() => void openDetail(cert.id)}
                 >
-                  <BadgeCheck size={14} className={cert.status === "active" ? "text-emerald-400" : "text-text-dim"} />
+                  <BadgeCheck size={14} className={cert.status === "active" ? "text-ok" : "text-text-dim"} />
                   <span className="truncate flex-1">{cert.subject}</span>
                   <Badge tone="info">{cert.purpose}</Badge>
                   <Badge tone="neutral">{cert.source}</Badge>
@@ -280,7 +280,7 @@ export default function CertificatesPage() {
                         <div className="flex flex-wrap gap-x-6 gap-y-1.5">
                           <span>
                             <span className="text-text-dim">Serial:</span>{" "}
-                            <span className="font-mono">{detail.certificate.serialNumber}</span>
+                            <span className="fw-mono">{detail.certificate.serialNumber}</span>
                           </span>
                           <span>
                             <span className="text-text-dim">Cert FP:</span>{" "}
@@ -341,7 +341,7 @@ export default function CertificatesPage() {
                           <textarea
                             readOnly
                             value={detail.certificate.certificatePem}
-                            className="w-full h-24 bg-panel border border-line rounded-md p-2 font-mono text-[10px] text-text-dim resize-none"
+                            className="w-full h-24 bg-panel border border-line rounded-md p-2 fw-mono text-[11px] text-text-dim resize-none"
                             onFocus={(e) => e.currentTarget.select()}
                           />
                         </div>
@@ -390,7 +390,7 @@ export default function CertificatesPage() {
             value={importPem}
             onChange={(e) => setImportPem(e.target.value)}
             placeholder="-----BEGIN CERTIFICATE-----"
-            className="w-full h-24 bg-panel-raised border border-line rounded-md p-2 font-mono text-[11px] text-text outline-none focus:border-accent resize-none"
+            className="w-full h-24 bg-panel-raised border border-line rounded-md p-2 fw-mono text-text outline-none focus:border-accent resize-none"
           />
           <div className="mt-2">
             <Btn onClick={() => void importCertificate()} loading={importBusy} disabled={!importPem.trim() || importBusy}>
@@ -408,7 +408,7 @@ export default function CertificatesPage() {
             value={validatePem}
             onChange={(e) => setValidatePem(e.target.value)}
             placeholder="Paste any certificate to check it against the local CA and revocation list"
-            className="w-full h-24 bg-panel-raised border border-line rounded-md p-2 font-mono text-[11px] text-text outline-none focus:border-accent resize-none"
+            className="w-full h-24 bg-panel-raised border border-line rounded-md p-2 fw-mono text-text outline-none focus:border-accent resize-none"
           />
           <div className="mt-2 flex items-center gap-2">
             <Btn onClick={() => void validateEnteredPem()} loading={validateBusy} disabled={!validatePem.trim() || validateBusy}>
@@ -442,7 +442,7 @@ export default function CertificatesPage() {
                 <tr key={entry.id} className="border-t border-line">
                   <td className="py-1.5 pr-3 text-text-dim whitespace-nowrap">{formatTime(entry.revokedAt)}</td>
                   <td className="py-1.5 pr-3">{entry.subject ?? "—"}</td>
-                  <td className="py-1.5 pr-3 font-mono text-[10px] text-text-dim">{entry.serialNumber ?? "—"}</td>
+                  <td className="py-1.5 pr-3 fw-mono text-[11px] text-text-dim">{entry.serialNumber ?? "—"}</td>
                   <td className="py-1.5 text-text-dim">{entry.reason}</td>
                 </tr>
               ))}

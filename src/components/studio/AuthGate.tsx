@@ -3,18 +3,22 @@
  *
  * The password is sent once over the local API; the server answers with an
  * `HttpOnly` cookie.  Nothing about the session is stored in JavaScript.
+ *
+ * Layout: a two-column split.  The left column states what the Studio is and
+ * where the trust comes from; the right column is the form and nothing else.
  */
 
 import { useState } from "react";
-import { ArrowLeft, HardDrive, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../lib/security/authStore";
 import { useAppView } from "../../lib/security/appView";
-import { Btn, Card, Field, Input, Notice, PageHeader } from "./ui";
+import { Btn, Field, Input, Notice } from "./ui";
 
-const HIGHLIGHTS: { icon: typeof KeyRound; text: string }[] = [
-  { icon: KeyRound, text: "Keys stay in this browser" },
-  { icon: ShieldCheck, text: "Sign · encrypt · verify" },
-  { icon: HardDrive, text: "100% local, no cloud" },
+const FACTS: { term: string; detail: string }[] = [
+  { term: "Private keys", detail: "P-256 ECDSA and RSA-OAEP, non-extractable in this browser" },
+  { term: "Certificates", detail: "X.509, issued by this machine's local CA" },
+  { term: "Accounts", detail: "SQLite on this machine · scrypt password hashes" },
+  { term: "Sessions", detail: "Opaque HttpOnly cookie, revoked on sign-out" },
 ];
 
 export default function AuthGate() {
@@ -37,101 +41,130 @@ export default function AuthGate() {
   }
 
   return (
-    <div className="h-full flex items-center justify-center overflow-y-auto py-8">
-      <div className="w-[420px] max-w-[92vw]">
-        <button
-          type="button"
-          onClick={() => setView("home")}
-          className="flex items-center gap-1.5 text-xs text-text-dim hover:text-text mb-4 mx-auto px-2 py-1 rounded-md hover:bg-panel-raised"
-          title="Back to the Framewright dashboard"
-        >
-          <ArrowLeft size={13} />
-          Dashboard
-        </button>
-        <div className="flex items-center gap-3 mb-5 justify-center">
-          <div className="w-10 h-10 rounded-md bg-accent/10 border border-accent/30 flex items-center justify-center">
-            <ShieldCheck size={20} className="text-accent" />
-          </div>
+    <div className="flex-1 min-h-0 overflow-y-auto">
+      <div className="min-h-full grid lg:grid-cols-[minmax(0,1fr)_440px]">
+        {/* Context column ------------------------------------------- */}
+        <div className="hidden lg:flex flex-col justify-between gap-10 border-r border-line bg-panel px-10 py-8">
           <div>
-            <p className="font-display font-semibold text-base tracking-tight">Framewright Secure Studio</p>
-            <p className="text-[11px] text-text-dim">Local PKI · signing · encryption · verified footage</p>
+            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-text-dim">
+              <ShieldCheck size={13} className="text-accent" aria-hidden="true" />
+              Secure Studio
+            </p>
+            <h1 className="text-xl font-semibold tracking-[-0.015em] leading-snug mt-5 max-w-[19rem]">
+              Prove where a video came from, and who has seen it.
+            </h1>
+            <p className="text-xs text-text-dim mt-2.5 max-w-[22rem] leading-relaxed">
+              Sign footage, encrypt deliverables for a specific recipient, and keep a local record
+              of every operation. The editor and your projects stay open without an account.
+            </p>
+
+            <dl className="mt-7 max-w-[24rem] border-t border-line text-xs">
+              {FACTS.map(({ term, detail }) => (
+                <div key={term} className="py-2 border-b border-line">
+                  <dt className="text-text font-medium">{term}</dt>
+                  <dd className="text-text-dim mt-0.5 leading-relaxed">{detail}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
+
+          <p className="text-[11px] text-text-dim/70 max-w-[24rem] leading-relaxed">
+            The local certificate authority is a <em>demonstration</em> trust anchor for this
+            machine. It does not establish globally trusted identities.
+          </p>
         </div>
 
-        <div className="flex justify-center gap-1.5 mb-4 flex-wrap">
-          {HIGHLIGHTS.map(({ icon: Icon, text }) => (
-            <span
-              key={text}
-              className="inline-flex items-center gap-1.5 text-[11px] text-text-dim px-2 py-1 rounded border border-line bg-panel-raised"
-            >
-              <Icon size={11} className="text-signal" />
-              {text}
-            </span>
-          ))}
-        </div>
+        {/* Form column ---------------------------------------------- */}
+        <div className="flex items-start lg:items-center justify-center px-6 py-10">
+          <div className="w-full max-w-[340px]">
+            <h2 className="text-base font-semibold tracking-[-0.005em]">
+              {mode === "login" ? "Sign in" : "Create an account"}
+            </h2>
+            <p className="text-xs text-text-dim mt-1 leading-relaxed">
+              {mode === "login"
+                ? "Use the account you created on this machine."
+                : "The account is stored in the local database only."}
+            </p>
 
-        <Card>
-          <PageHeader
-            title={mode === "login" ? "Sign in" : "Create an account"}
-            subtitle="Accounts live in the local database only — no cloud services are involved."
-          />
-
-          <form onSubmit={submit} className="space-y-3">
-            {mode === "login" ? (
-              <Field label="Username or email">
-                <Input
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  autoComplete="username"
-                  required
-                />
-              </Field>
-            ) : (
-              <>
-                <Field label="Username" hint="3–32 characters: letters, numbers, - and _">
-                  <Input value={username} onChange={(e) => setUsername(e.target.value)} required />
-                </Field>
-                <Field label="Email">
+            <form onSubmit={submit} className="mt-5 space-y-3.5" noValidate={false}>
+              {mode === "login" ? (
+                <Field label="Username or email">
                   <Input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    autoComplete="email"
+                    name="username"
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    autoComplete="username"
+                    autoFocus
                     required
                   />
                 </Field>
-              </>
-            )}
-            <Field label="Password" hint={mode === "register" ? "At least 8 characters." : undefined}>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-                required
-              />
-            </Field>
+              ) : (
+                <>
+                  <Field label="Username" hint="3–32 characters: letters, numbers, - and _">
+                    <Input
+                      name="username"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      autoComplete="username"
+                      autoFocus
+                      required
+                    />
+                  </Field>
+                  <Field label="Email">
+                    <Input
+                      name="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      autoComplete="email"
+                      required
+                    />
+                  </Field>
+                </>
+              )}
 
-            {error ? <Notice tone="bad">{error}</Notice> : null}
+              <Field
+                label="Password"
+                hint={mode === "register" ? "At least 8 characters." : undefined}
+              >
+                <Input
+                  name="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  required
+                />
+              </Field>
 
-            <Btn variant="primary" className="w-full" loading={busy} type="submit">
-              {mode === "login" ? "Sign in" : "Create account"}
-            </Btn>
-          </form>
+              <div aria-live="polite">
+                {error ? <Notice tone="bad">{error}</Notice> : null}
+              </div>
 
-          <button
-            type="button"
-            className="w-full text-center text-xs text-text-dim hover:text-text mt-3"
-            onClick={() => setMode(mode === "login" ? "register" : "login")}
-          >
-            {mode === "login" ? "Need an account? Register →" : "Already registered? Sign in →"}
-          </button>
-        </Card>
+              <Btn variant="primary" className="w-full" loading={busy} type="submit">
+                {mode === "login" ? "Sign in" : "Create account"}
+              </Btn>
+            </form>
 
-        <p className="text-[10px] text-text-dim/70 text-center mt-3 leading-relaxed">
-          The local certificate authority is a <em>demonstration</em> trust anchor for this machine — it does not
-          establish globally trusted identities.
-        </p>
+            <div className="mt-4 pt-3 border-t border-line flex items-center justify-between gap-3">
+              <button
+                type="button"
+                className="text-[11px] text-text-dim hover:text-text rounded-sm"
+                onClick={() => setMode(mode === "login" ? "register" : "login")}
+              >
+                {mode === "login" ? "Need an account? Register" : "Have an account? Sign in"}
+              </button>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 text-[11px] text-text-dim hover:text-text rounded-sm"
+                onClick={() => setView("home")}
+              >
+                <ArrowLeft size={12} aria-hidden="true" />
+                Projects
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -360,7 +360,7 @@ export default function KeysPage() {
               value={externalKey}
               onChange={(e) => setExternalKey(e.target.value)}
               placeholder="base64 SPKI or PEM public key / certificate"
-              className="font-mono text-[11px]"
+              className="fw-mono"
             />
             <Input
               value={externalLabel}
