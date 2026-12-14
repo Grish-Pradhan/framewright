@@ -154,7 +154,7 @@ export default function VerifyPage() {
       </Card>
 
       {(local || server) && (
-        <div className={`flex items-center gap-3 px-4 py-3 rounded-md border-l-2 ${bothOk ? "border-l-ok border border-ok/25 bg-ok/5" : "border-l-bad border border-bad/25 bg-bad/5"}`}>
+        <div className={`flex items-center gap-3 px-4 py-3 rounded-[10px] border-l-2 ${bothOk ? "border-l-ok border border-ok/25 bg-ok/5" : "border-l-bad border border-bad/25 bg-bad/5"}`}>
           {bothOk ? <ShieldCheck size={18} className="text-ok" /> : <ShieldX size={18} className="text-bad" />}
           <div className="min-w-0">
             <p className="text-sm font-semibold">
@@ -253,7 +253,7 @@ export default function VerifyPage() {
         ) : (
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-[10px] uppercase tracking-wide text-text-dim text-left">
+              <tr className="text-[11px] uppercase tracking-wide text-text-dim text-left">
                 <th className="py-1.5 pr-3">When</th>
                 <th className="py-1.5 pr-3">Result</th>
                 <th className="py-1.5 pr-3">Package</th>

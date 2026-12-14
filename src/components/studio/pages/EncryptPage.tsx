@@ -161,7 +161,7 @@ export default function EncryptPage() {
               </Select>
             </label>
             {recipient ? (
-              <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-xs bg-panel-raised border border-line rounded-md px-3 py-2">
+              <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-xs bg-panel-raised border border-line rounded-[10px] px-3 py-2">
                 <span>
                   <span className="text-text-dim">Key fingerprint:</span>{" "}
                   <Fingerprint value={recipient.encryptionCertificate.publicKeyFingerprint} />

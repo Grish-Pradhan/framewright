@@ -80,7 +80,7 @@ export default function LabPage() {
         {catalogue.length > 0 && !result && !running ? (
           <ul className="space-y-1.5 mt-1">
             {catalogue.map((sim) => (
-              <li key={sim.id} className="bg-panel-raised border border-line rounded-md px-3 py-2 text-xs">
+              <li key={sim.id} className="bg-panel-raised border border-line rounded-[10px] px-3 py-2 text-xs">
                 <div className="flex items-center gap-2">
                   <Badge tone="info">{sim.category}</Badge>
                   <span className="font-medium">{sim.title}</span>

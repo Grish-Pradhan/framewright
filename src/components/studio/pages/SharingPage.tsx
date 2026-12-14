@@ -174,7 +174,7 @@ export default function SharingPage() {
       <Card
         title="Your files"
         action={
-          <div className="flex rounded-md border border-line overflow-hidden text-xs">
+          <div className="flex rounded-[10px] border border-line overflow-hidden text-xs">
             {tabs.map((entry) => (
               <button
                 key={entry.id}
@@ -195,11 +195,11 @@ export default function SharingPage() {
           ) : (
             <ul className="space-y-1.5">
               {signed.map((entry) => (
-                <li key={entry.id} className="flex items-center gap-3 bg-panel-raised border border-line rounded-md px-3 py-2 text-xs">
+                <li key={entry.id} className="flex items-center gap-3 bg-panel-raised border border-line rounded-[10px] px-3 py-2 text-xs">
                   <FileCheck2 size={15} className="text-accent shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate">{entry.originalFilename}</p>
-                    <p className="text-[10px] text-text-dim">
+                    <p className="text-[11px] text-text-dim">
                       {formatBytes(entry.fileSize)} · signed {formatTime(entry.signedAt)} · package{" "}
                       <Fingerprint value={entry.packageId} bytes={8} />
                     </p>
@@ -226,13 +226,13 @@ export default function SharingPage() {
           ) : (
             <ul className="space-y-1.5">
               {received.map((entry) => (
-                <li key={entry.id} className="flex items-center gap-3 bg-panel-raised border border-line rounded-md px-3 py-2 text-xs">
+                <li key={entry.id} className="flex items-center gap-3 bg-panel-raised border border-line rounded-[10px] px-3 py-2 text-xs">
                   <LockOpen size={15} className="text-accent shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate">
                       {entry.originalFilename} <span className="text-text-dim">from {entry.senderUsername ?? "?"}</span>
                     </p>
-                    <p className="text-[10px] text-text-dim">
+                    <p className="text-[11px] text-text-dim">
                       {formatBytes(entry.fileSize)} · {formatTime(entry.createdAt)} · {shortId(entry.packageId)} ·{" "}
                       {entry.status}
                     </p>
@@ -255,13 +255,13 @@ export default function SharingPage() {
         ) : (
           <ul className="space-y-1.5">
             {sent.map((entry) => (
-              <li key={entry.id} className="flex items-center gap-3 bg-panel-raised border border-line rounded-md px-3 py-2 text-xs">
+              <li key={entry.id} className="flex items-center gap-3 bg-panel-raised border border-line rounded-[10px] px-3 py-2 text-xs">
                 <LockOpen size={15} className="text-text-dim shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate">
                     {entry.originalFilename} <span className="text-text-dim">to {entry.recipientUsername ?? "?"}</span>
                   </p>
-                  <p className="text-[10px] text-text-dim">
+                  <p className="text-[11px] text-text-dim">
                     {formatBytes(entry.fileSize)} · {formatTime(entry.createdAt)} ·{" "}
                     <Badge tone={entry.status === "decrypted" ? "ok" : "neutral"}>{entry.status}</Badge>
                   </p>

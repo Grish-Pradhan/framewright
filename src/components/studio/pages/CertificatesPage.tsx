@@ -258,7 +258,7 @@ export default function CertificatesPage() {
         ) : (
           <ul className="space-y-1.5">
             {certificates.map((cert) => (
-              <li key={cert.id} className="border border-line rounded-md overflow-hidden">
+              <li key={cert.id} className="border border-line rounded-[10px] overflow-hidden">
                 <button
                   className="w-full flex items-center gap-3 px-3 py-2 bg-panel-raised hover:bg-line/40 text-left text-xs"
                   onClick={() => void openDetail(cert.id)}
@@ -295,8 +295,8 @@ export default function CertificatesPage() {
                           </span>
                         </div>
 
-                        <div className="bg-panel border border-line rounded-md p-2.5">
-                          <p className="text-[10px] uppercase tracking-wide text-text-dim mb-1.5">
+                        <div className="bg-panel border border-line rounded-[10px] p-2.5">
+                          <p className="text-[11px] uppercase tracking-wide text-text-dim mb-1.5">
                             Validation ({detail.validation.valid ? "passed" : "failed"}): {detail.validation.reason}
                           </p>
                           <Checks
@@ -337,11 +337,11 @@ export default function CertificatesPage() {
                         </div>
 
                         <div>
-                          <p className="text-[10px] uppercase tracking-wide text-text-dim mb-1">Certificate PEM</p>
+                          <p className="text-[11px] uppercase tracking-wide text-text-dim mb-1">Certificate PEM</p>
                           <textarea
                             readOnly
                             value={detail.certificate.certificatePem}
-                            className="w-full h-24 bg-panel border border-line rounded-md p-2 fw-mono text-[11px] text-text-dim resize-none"
+                            className="w-full h-24 bg-panel border border-line rounded-[10px] p-2 fw-mono text-[11px] text-text-dim resize-none"
                             onFocus={(e) => e.currentTarget.select()}
                           />
                         </div>
@@ -390,7 +390,7 @@ export default function CertificatesPage() {
             value={importPem}
             onChange={(e) => setImportPem(e.target.value)}
             placeholder="-----BEGIN CERTIFICATE-----"
-            className="w-full h-24 bg-panel-raised border border-line rounded-md p-2 fw-mono text-text outline-none focus:border-accent resize-none"
+            className="w-full h-24 bg-panel-raised border border-line rounded-[10px] p-2 fw-mono text-text outline-none focus:border-accent resize-none"
           />
           <div className="mt-2">
             <Btn onClick={() => void importCertificate()} loading={importBusy} disabled={!importPem.trim() || importBusy}>
@@ -408,7 +408,7 @@ export default function CertificatesPage() {
             value={validatePem}
             onChange={(e) => setValidatePem(e.target.value)}
             placeholder="Paste any certificate to check it against the local CA and revocation list"
-            className="w-full h-24 bg-panel-raised border border-line rounded-md p-2 fw-mono text-text outline-none focus:border-accent resize-none"
+            className="w-full h-24 bg-panel-raised border border-line rounded-[10px] p-2 fw-mono text-text outline-none focus:border-accent resize-none"
           />
           <div className="mt-2 flex items-center gap-2">
             <Btn onClick={() => void validateEnteredPem()} loading={validateBusy} disabled={!validatePem.trim() || validateBusy}>
@@ -430,7 +430,7 @@ export default function CertificatesPage() {
         ) : (
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-[10px] uppercase tracking-wide text-text-dim text-left">
+              <tr className="text-[11px] uppercase tracking-wide text-text-dim text-left">
                 <th className="py-1.5 pr-3">Revoked</th>
                 <th className="py-1.5 pr-3">Subject</th>
                 <th className="py-1.5 pr-3">Serial</th>

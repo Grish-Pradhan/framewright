@@ -60,7 +60,7 @@ export default function ActivityPage() {
         title="Events"
         action={
           <div className="flex items-center gap-2">
-            <div className="flex rounded-md border border-line overflow-hidden text-xs">
+            <div className="flex rounded-[10px] border border-line overflow-hidden text-xs">
               {(["all", "success", "failure"] as ResultFilter[]).map((option) => (
                 <button
                   key={option}
@@ -94,7 +94,7 @@ export default function ActivityPage() {
         ) : (
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-[10px] uppercase tracking-wide text-text-dim text-left">
+              <tr className="text-[11px] uppercase tracking-wide text-text-dim text-left">
                 <th className="py-1.5 pr-3">When</th>
                 <th className="py-1.5 pr-3">Result</th>
                 <th className="py-1.5 pr-3">Action</th>

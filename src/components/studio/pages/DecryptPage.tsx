@@ -194,13 +194,13 @@ export default function DecryptPage() {
         ) : (
           <ul className="space-y-1.5">
             {received.map((entry) => (
-              <li key={entry.id} className="flex items-center gap-3 bg-panel-raised border border-line rounded-md px-3 py-2">
+              <li key={entry.id} className="flex items-center gap-3 bg-panel-raised border border-line rounded-[10px] px-3 py-2">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs truncate">
                     {entry.originalFilename}{" "}
                     <span className="text-text-dim">from {entry.senderUsername ?? "unknown"}</span>
                   </p>
-                  <p className="text-[10px] text-text-dim">
+                  <p className="text-[11px] text-text-dim">
                     {formatBytes(entry.fileSize)} · {formatTime(entry.createdAt)} · package{" "}
                     <Fingerprint value={entry.packageId} bytes={8} />
                   </p>

@@ -26,14 +26,14 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-6 pb-4 mb-5 border-b border-line">
+    <div className="flex items-start justify-between gap-6 pb-5 mb-6">
       <div className="min-w-0">
-        <h1 className="text-[22px] font-semibold tracking-[-0.015em] leading-tight">{title}</h1>
+        <h1 className="font-display text-[32px] font-bold tracking-[-0.02em] leading-tight">{title}</h1>
         {subtitle ? (
-          <p className="text-sm text-text-dim mt-1.5 max-w-2xl leading-relaxed">{subtitle}</p>
+          <p className="text-[15px] text-text-dim mt-2 max-w-2xl leading-relaxed">{subtitle}</p>
         ) : null}
       </div>
-      {actions ? <div className="shrink-0 flex items-center gap-2 pt-0.5">{actions}</div> : null}
+      {actions ? <div className="shrink-0 flex items-center gap-2 pt-1">{actions}</div> : null}
     </div>
   );
 }
@@ -50,14 +50,14 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`fw-panel rounded overflow-hidden ${className}`}>
+    <section className={`rounded-[14px] border border-line bg-panel overflow-hidden ${className}`}>
       {title || action ? (
-        <div className="flex items-center justify-between gap-3 h-10 pl-4 pr-3 border-b border-line bg-panel-raised/30">
-          <h2 className="text-[14px] font-semibold tracking-[-0.005em] truncate">{title}</h2>
+        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-line">
+          <h2 className="text-[16px] font-semibold tracking-[-0.005em] truncate">{title}</h2>
           {action}
         </div>
       ) : null}
-      <div className="p-4">{children}</div>
+      <div className="p-5">{children}</div>
     </section>
   );
 }
@@ -85,7 +85,7 @@ export function Btn({
     <button
       {...rest}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-1.5 h-[34px] px-3.5 text-[13px] font-medium rounded whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${buttonVariants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 h-[38px] px-4 text-[13px] font-medium rounded-[10px] whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${buttonVariants[variant]} ${className}`}
     >
       {loading ? (
         <span className="w-3 h-3 border-[1.5px] border-current border-t-transparent rounded-full animate-spin" />
@@ -132,7 +132,7 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
 /* ------------------------------------------------------------------ inputs */
 
 const inputClass =
-  "w-full bg-panel border border-line rounded-sm px-2.5 h-[34px] text-[13px] text-text outline-none focus:border-accent placeholder:text-text-dim/55";
+  "w-full bg-canvas/40 border border-line-strong rounded-[10px] px-3.5 h-[42px] text-[14px] text-text outline-none focus:border-accent placeholder:text-text-dim/55";
 
 export function Field({
   label,

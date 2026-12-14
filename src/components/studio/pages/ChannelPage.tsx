@@ -455,7 +455,7 @@ export default function ChannelPage() {
               return (
                 <li
                   key={entry.id}
-                  className={`border rounded-md overflow-hidden ${active ? "border-accent/50" : "border-line"}`}
+                  className={`border rounded-[10px] overflow-hidden ${active ? "border-accent/50" : "border-line"}`}
                 >
                   <button
                     className="w-full flex items-center gap-3 px-3 py-2 bg-panel-raised hover:bg-line/40 text-left text-xs"
@@ -545,13 +545,13 @@ export default function ChannelPage() {
                                 messages.map((message) => (
                                   <li
                                     key={message.id}
-                                    className={`text-xs rounded-md px-2.5 py-1.5 border ${
+                                    className={`text-xs rounded-[10px] px-2.5 py-1.5 border ${
                                       message.senderId === user?.id
                                         ? "bg-accent/10 border-accent/30 ml-8"
                                         : "bg-panel-raised border-line mr-8"
                                     }`}
                                   >
-                                    <p className="text-[10px] text-text-dim mb-0.5">
+                                    <p className="text-[11px] text-text-dim mb-0.5">
                                       {message.senderUsername} · #{message.sequence} ·{" "}
                                       {formatTime(message.createdAt)}
                                     </p>
@@ -574,7 +574,7 @@ export default function ChannelPage() {
                                   if (e.key === "Enter") void send();
                                 }}
                                 placeholder="Type a message — encrypted with AES-256-GCM before it leaves this tab"
-                                className="flex-1 bg-panel-raised border border-line rounded-md px-2.5 py-1.5 text-sm text-text outline-none focus:border-accent"
+                                className="flex-1 bg-panel-raised border border-line rounded-[10px] px-2.5 py-1.5 text-sm text-text outline-none focus:border-accent"
                               />
                               <Btn variant="primary" onClick={() => void send()} loading={busy} disabled={busy || !draft.trim()}>
                                 <Send size={13} /> Send

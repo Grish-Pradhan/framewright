@@ -122,17 +122,17 @@ export default function SecurityStudio() {
         {/* Side navigation ------------------------------------------- */}
         <nav
           aria-label="Secure Studio"
-          className="w-[228px] shrink-0 border-r border-line bg-panel overflow-y-auto py-4"
+          className="w-[236px] shrink-0 border-r border-line bg-panel/50 overflow-y-auto py-5"
         >
           {GROUPS.map((group, index) => {
             const items = NAV.filter((item) => item.group === group);
             if (items.length === 0) return null;
             return (
-              <div key={group} className={index === 0 ? "" : "mt-5"}>
-                <p className="px-3 mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-dim/70">
+              <div key={group} className={index === 0 ? "" : "mt-6"}>
+                <p className="px-4 mb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-text-dim/70">
                   {GROUP_LABELS[group]}
                 </p>
-                <ul>
+                <ul className="space-y-0.5">
                   {items.map((item) => {
                     const Icon = item.icon;
                     const active = item.page === page;
@@ -142,14 +142,14 @@ export default function SecurityStudio() {
                           type="button"
                           onClick={() => setPage(item.page)}
                           aria-current={active ? "page" : undefined}
-                          className={`w-full flex items-center gap-2 h-[34px] pl-3 pr-2 border-l-2 text-[13px] text-left transition-colors ${
+                          className={`w-full flex items-center gap-2.5 h-[36px] px-4 text-[13px] text-left rounded-r-[8px] mr-2 transition-colors ${
                             active
-                              ? "border-l-accent bg-accent/[0.08] text-text"
-                              : "border-l-transparent text-text-dim hover:text-text hover:bg-panel-raised/60"
+                              ? "bg-accent/[0.10] text-text"
+                              : "text-text-dim hover:text-text hover:bg-panel-raised/50"
                           }`}
                         >
                           <Icon
-                            size={14}
+                            size={15}
                             className={active ? "text-accent shrink-0" : "shrink-0"}
                             aria-hidden="true"
                           />
@@ -165,8 +165,8 @@ export default function SecurityStudio() {
         </nav>
 
         {/* Page content ----------------------------------------------- */}
-        <main className="flex-1 min-w-0 overflow-y-auto">
-          <div className="px-5 sm:px-6 lg:px-8 py-6">
+        <main className="flex-1 min-w-0 overflow-y-auto bg-canvas">
+          <div className="px-6 sm:px-8 lg:px-10 py-8">
             <ActivePage />
           </div>
         </main>

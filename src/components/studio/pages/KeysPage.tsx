@@ -229,7 +229,7 @@ export default function KeysPage() {
         ) : (
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-[10px] uppercase tracking-wide text-text-dim text-left">
+              <tr className="text-[11px] uppercase tracking-wide text-text-dim text-left">
                 <th className="py-1.5 pr-3">Label</th>
                 <th className="py-1.5 pr-3">Type</th>
                 <th className="py-1.5 pr-3">Algorithm</th>
@@ -244,7 +244,7 @@ export default function KeysPage() {
                 <tr key={record.id} className="border-t border-line align-middle">
                   <td className="py-2 pr-3">
                     <p className="truncate max-w-[140px]">{record.label}</p>
-                    <p className="text-[10px] text-text-dim">{formatTime(record.createdAt)}</p>
+                    <p className="text-[11px] text-text-dim">{formatTime(record.createdAt)}</p>
                   </td>
                   <td className="py-2 pr-3">
                     <Badge tone={record.keyType === "signing" ? "info" : "neutral"}>{record.keyType}</Badge>
