@@ -1,8 +1,8 @@
-/**
+﻿/**
  * Shared UI primitives for the Security Studio.
  *
  * Everything here is built on the product tokens (`bg-panel`, `border-line`,
- * `text-text-dim`, `text-accent`, …) so the Studio and the editor read as one
+ * `text-text-dim`, `text-accent`, â€¦) so the Studio and the editor read as one
  * application.  The visual rules are deliberately narrow:
  *
  *   - one 18 / 14 / 12 / 11 type scale, sentence case except table heads
@@ -28,9 +28,9 @@ export function PageHeader({
   return (
     <div className="flex items-start justify-between gap-6 pb-4 mb-5 border-b border-line">
       <div className="min-w-0">
-        <h1 className="text-lg font-semibold tracking-[-0.01em] leading-tight">{title}</h1>
+        <h1 className="text-[22px] font-semibold tracking-[-0.015em] leading-tight">{title}</h1>
         {subtitle ? (
-          <p className="text-xs text-text-dim mt-1.5 max-w-2xl leading-relaxed">{subtitle}</p>
+          <p className="text-sm text-text-dim mt-1.5 max-w-2xl leading-relaxed">{subtitle}</p>
         ) : null}
       </div>
       {actions ? <div className="shrink-0 flex items-center gap-2 pt-0.5">{actions}</div> : null}
@@ -52,12 +52,12 @@ export function Card({
   return (
     <section className={`fw-panel rounded overflow-hidden ${className}`}>
       {title || action ? (
-        <div className="flex items-center justify-between gap-3 h-9 pl-3.5 pr-2 border-b border-line bg-panel-raised/40">
-          <h2 className="text-sm font-semibold tracking-[-0.005em] truncate">{title}</h2>
+        <div className="flex items-center justify-between gap-3 h-10 pl-4 pr-3 border-b border-line bg-panel-raised/30">
+          <h2 className="text-[14px] font-semibold tracking-[-0.005em] truncate">{title}</h2>
           {action}
         </div>
       ) : null}
-      <div className="p-3.5">{children}</div>
+      <div className="p-4">{children}</div>
     </section>
   );
 }
@@ -67,7 +67,7 @@ export function Card({
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-accent-strong text-white hover:bg-[#2a60cf] border border-transparent",
+  primary: "bg-accent-strong text-white hover:bg-[#3572dc] border border-transparent",
   secondary: "bg-transparent text-text border border-line hover:bg-panel-raised hover:border-line-strong",
   ghost: "text-text-dim hover:text-text hover:bg-panel-raised border border-transparent",
   danger: "bg-transparent text-bad border border-bad/35 hover:bg-bad/10",
@@ -85,7 +85,7 @@ export function Btn({
     <button
       {...rest}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-1.5 h-[30px] px-3 text-xs font-medium rounded-sm whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${buttonVariants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 h-[34px] px-3.5 text-[13px] font-medium rounded whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${buttonVariants[variant]} ${className}`}
     >
       {loading ? (
         <span className="w-3 h-3 border-[1.5px] border-current border-t-transparent rounded-full animate-spin" />
@@ -121,7 +121,7 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
   const dot = tone !== "neutral" && tone !== "info";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[11px] font-medium leading-4 px-1.5 rounded-sm ${toneText[tone]} ${toneBg[tone]}`}
+      className={`inline-flex items-center gap-1.5 text-[11px] font-medium leading-4 px-2 py-0.5 rounded ${toneText[tone]} ${toneBg[tone]}`}
     >
       {dot ? <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" aria-hidden="true" /> : null}
       {children}
@@ -132,7 +132,7 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
 /* ------------------------------------------------------------------ inputs */
 
 const inputClass =
-  "w-full bg-panel border border-line rounded-sm px-2.5 h-[30px] text-sm text-text outline-none focus:border-accent placeholder:text-text-dim/55";
+  "w-full bg-panel border border-line rounded-sm px-2.5 h-[34px] text-[13px] text-text outline-none focus:border-accent placeholder:text-text-dim/55";
 
 export function Field({
   label,
@@ -145,9 +145,9 @@ export function Field({
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="block text-[11px] font-medium text-text-dim">{label}</span>
+      <span className="block text-xs font-medium text-text-dim">{label}</span>
       {children}
-      {hint ? <span className="block text-[11px] text-text-dim/80 leading-snug">{hint}</span> : null}
+      {hint ? <span className="block text-xs text-text-dim/80 leading-snug">{hint}</span> : null}
     </label>
   );
 }
@@ -177,7 +177,7 @@ export function FilePicker({
 }) {
   return (
     <div>
-      <span className="block text-[11px] font-medium text-text-dim mb-1.5">{label}</span>
+      <span className="block text-xs font-medium text-text-dim mb-1.5">{label}</span>
       <label
         className={`flex items-center gap-3 rounded-sm border border-dashed px-3 py-2.5 cursor-pointer transition-colors ${
           file ? "border-accent/50 bg-accent/5" : "border-line bg-panel hover:border-line-strong"
@@ -185,15 +185,15 @@ export function FilePicker({
       >
         <FileUp size={15} className={file ? "text-accent" : "text-text-dim"} aria-hidden="true" />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm truncate">{file ? file.name : "Choose a file…"}</span>
-          <span className="block text-[11px] text-text-dim mt-0.5">
+          <span className="block text-[13px] truncate">{file ? file.name : "Choose a fileâ€¦"}</span>
+          <span className="block text-xs text-text-dim mt-0.5">
             {file ? `${formatBytes(file.size)}${hint ? ` — ${hint}` : ""}` : (hint ?? "Click to browse")}
           </span>
         </span>
         {file ? (
           <button
             type="button"
-            className="text-[11px] text-text-dim hover:text-text px-1.5 py-1 rounded-sm hover:bg-panel-raised"
+            className="text-xs text-text-dim hover:text-text px-1.5 py-1 rounded hover:bg-panel-raised"
             onClick={(event) => {
               event.preventDefault();
               onFile(null);
@@ -233,7 +233,7 @@ export function Notice({
   };
   return (
     <div
-      className={`flex items-start gap-2 border-l-2 pl-2.5 pr-3 py-2 text-xs leading-relaxed rounded-r-sm ${rule[tone]} ${toneBg[tone]}`}
+      className={`flex items-start gap-2 border-l-2 pl-2.5 pr-3 py-2 text-[13px] leading-relaxed rounded-r-sm ${rule[tone]} ${toneBg[tone]}`}
     >
       <Icon size={14} className={`mt-[1px] shrink-0 ${toneText[tone]}`} aria-hidden="true" />
       <div className="min-w-0 text-text">{children}</div>
@@ -241,9 +241,9 @@ export function Notice({
   );
 }
 
-export function Spinner({ label = "Working…" }: { label?: string }) {
+export function Spinner({ label = "Workingâ€¦" }: { label?: string }) {
   return (
-    <div className="flex items-center gap-2 text-xs text-text-dim">
+    <div className="flex items-center gap-2 text-[13px] text-text-dim">
       <span className="w-3 h-3 border-[1.5px] border-accent border-t-transparent rounded-full animate-spin" />
       {label}
     </div>
@@ -253,8 +253,8 @@ export function Spinner({ label = "Working…" }: { label?: string }) {
 export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
   return (
     <div className="py-7 text-center">
-      <p className="text-sm text-text-dim">{title}</p>
-      {hint ? <p className="text-[11px] text-text-dim/75 mt-1 max-w-sm mx-auto leading-relaxed">{hint}</p> : null}
+      <p className="text-[14px] text-text-dim">{title}</p>
+      {hint ? <p className="text-xs text-text-dim/75 mt-1.5 max-w-sm mx-auto leading-relaxed">{hint}</p> : null}
       {action ? <div className="mt-3 flex justify-center">{action}</div> : null}
     </div>
   );
@@ -287,7 +287,7 @@ export function Checks({ checks }: { checks: SignatureCheck[] }) {
 export function Fingerprint({ value, bytes = 16 }: { value: string; bytes?: number }) {
   const [copied, setCopied] = useState(false);
   if (!value) return <span className="text-text-dim">—</span>;
-  const shown = value.length > bytes * 2 ? `${value.slice(0, bytes)}…` : value;
+  const shown = value.length > bytes * 2 ? `${value.slice(0, bytes)}â€¦` : value;
   return (
     <button
       type="button"
@@ -322,5 +322,6 @@ export function formatTime(timestamp: number): string {
 
 /** Shortens a UUID / package id for compact table display. */
 export function shortId(value: string, keep = 8): string {
-  return value.length > keep + 4 ? `${value.slice(0, keep)}…` : value;
+  return value.length > keep + 4 ? `${value.slice(0, keep)}â€¦` : value;
 }
+

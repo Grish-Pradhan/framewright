@@ -26,10 +26,8 @@ export default function AppHeader({ active }: { active: Destination }) {
         type="button"
         onClick={() => setView(destination)}
         aria-current={isActive ? "page" : undefined}
-        className={`h-7 px-2.5 rounded-sm text-xs font-medium transition-colors ${
-          isActive
-            ? "bg-panel-raised text-text"
-            : "text-text-dim hover:text-text hover:bg-panel-raised/60"
+        className={`h-8 px-3 rounded text-[13px] font-medium transition-colors ${
+          isActive ? "bg-panel-raised text-text" : "text-text-dim hover:text-text hover:bg-panel-raised/60"
         }`}
       >
         {label}
@@ -38,29 +36,29 @@ export default function AppHeader({ active }: { active: Destination }) {
   };
 
   return (
-    <header className="h-12 shrink-0 flex items-center justify-between gap-4 px-3 border-b border-line bg-panel">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="h-[52px] shrink-0 flex items-center justify-between gap-4 px-4 border-b border-line bg-panel">
+      <div className="flex items-center gap-4 min-w-0">
         <button
           type="button"
           onClick={() => setView("home")}
-          className="flex items-center gap-2 shrink-0 rounded-sm"
+          className="flex items-center gap-2.5 shrink-0 rounded-sm"
           title="Framewright — projects"
         >
-          <span className="relative w-7 h-7 rounded-sm bg-black overflow-hidden flex items-center justify-center">
+          <span className="relative w-8 h-8 rounded bg-black overflow-hidden flex items-center justify-center">
             <img
               src={logo}
               alt=""
-              className="absolute max-w-none w-[80px] h-[80px] left-[-25px] top-[-20px]"
+              className="absolute max-w-none w-[88px] h-[88px] left-[-27px] top-[-22px]"
             />
           </span>
-          <span className="text-[13px] font-semibold tracking-[-0.01em] text-text hidden sm:inline">
+          <span className="text-[15px] font-semibold tracking-[-0.01em] text-text hidden sm:inline">
             Framewright
           </span>
         </button>
 
-        <span className="w-px h-4 bg-line hidden sm:block" aria-hidden="true" />
+        <span className="w-px h-5 bg-line hidden sm:block" aria-hidden="true" />
 
-        <nav aria-label="Sections" className="flex items-center gap-0.5">
+        <nav aria-label="Sections" className="flex items-center gap-1">
           {item("home", "Projects")}
           {item("studio", "Secure Studio")}
           {item("editor", "Editor")}
@@ -70,17 +68,17 @@ export default function AppHeader({ active }: { active: Destination }) {
       <div className="flex items-center gap-2 min-w-0">
         {status === "authed" && user ? (
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xs text-text-dim hidden md:inline truncate max-w-[160px]">
+            <span className="text-[13px] text-text-dim hidden md:inline truncate max-w-[180px]">
               {user.username}
             </span>
             <span className="w-px h-4 bg-line hidden md:block" aria-hidden="true" />
             <button
               type="button"
               onClick={() => void logout()}
-              className="h-7 px-2 inline-flex items-center gap-1.5 rounded-sm text-xs text-text-dim hover:text-text hover:bg-panel-raised transition-colors"
+              className="h-8 px-2.5 inline-flex items-center gap-1.5 rounded text-[13px] text-text-dim hover:text-text hover:bg-panel-raised transition-colors"
               title="Sign out of the Secure Studio"
             >
-              <LogOut size={13} aria-hidden="true" />
+              <LogOut size={14} aria-hidden="true" />
               <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
@@ -88,14 +86,14 @@ export default function AppHeader({ active }: { active: Destination }) {
           <button
             type="button"
             onClick={() => setView("studio")}
-            className="h-7 px-2.5 inline-flex items-center gap-1.5 rounded-sm text-xs font-medium bg-accent-strong text-white hover:bg-[#2a60cf] transition-colors"
+            className="h-8 px-3 inline-flex items-center gap-1.5 rounded text-[13px] font-medium bg-accent-strong text-white hover:bg-[#3572dc] transition-colors"
             title="Sign in to the Secure Studio"
           >
-            <ShieldCheck size={13} aria-hidden="true" />
+            <ShieldCheck size={14} aria-hidden="true" />
             Sign in
           </button>
         ) : (
-          <span className="flex items-center gap-2 text-xs text-text-dim">
+          <span className="flex items-center gap-2 text-[13px] text-text-dim">
             <span className="w-1.5 h-1.5 rounded-full bg-text-dim/50" aria-hidden="true" />
             Checking session…
           </span>

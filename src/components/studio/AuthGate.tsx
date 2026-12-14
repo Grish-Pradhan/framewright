@@ -50,15 +50,15 @@ export default function AuthGate() {
               <ShieldCheck size={13} className="text-accent" aria-hidden="true" />
               Secure Studio
             </p>
-            <h1 className="text-xl font-semibold tracking-[-0.015em] leading-snug mt-5 max-w-[19rem]">
+            <h1 className="text-[26px] font-semibold tracking-[-0.02em] leading-snug mt-5 max-w-[22rem]">
               Prove where a video came from, and who has seen it.
             </h1>
-            <p className="text-xs text-text-dim mt-2.5 max-w-[22rem] leading-relaxed">
+            <p className="text-[14px] text-text-dim mt-3 max-w-[26rem] leading-relaxed">
               Sign footage, encrypt deliverables for a specific recipient, and keep a local record
               of every operation. The editor and your projects stay open without an account.
             </p>
 
-            <dl className="mt-7 max-w-[24rem] border-t border-line text-xs">
+            <dl className="mt-8 max-w-[26rem] border-t border-line text-[13px]">
               {FACTS.map(({ term, detail }) => (
                 <div key={term} className="py-2 border-b border-line">
                   <dt className="text-text font-medium">{term}</dt>
@@ -68,7 +68,7 @@ export default function AuthGate() {
             </dl>
           </div>
 
-          <p className="text-[11px] text-text-dim/70 max-w-[24rem] leading-relaxed">
+          <p className="text-xs text-text-dim/70 max-w-[26rem] leading-relaxed">
             The local certificate authority is a <em>demonstration</em> trust anchor for this
             machine. It does not establish globally trusted identities.
           </p>
@@ -77,10 +77,10 @@ export default function AuthGate() {
         {/* Form column ---------------------------------------------- */}
         <div className="flex items-start lg:items-center justify-center px-6 py-10">
           <div className="w-full max-w-[340px]">
-            <h2 className="text-base font-semibold tracking-[-0.005em]">
+            <h2 className="text-[20px] font-semibold tracking-[-0.01em]">
               {mode === "login" ? "Sign in" : "Create an account"}
             </h2>
-            <p className="text-xs text-text-dim mt-1 leading-relaxed">
+            <p className="text-[14px] text-text-dim mt-1.5 leading-relaxed">
               {mode === "login"
                 ? "Use the account you created on this machine."
                 : "The account is stored in the local database only."}
@@ -149,14 +149,14 @@ export default function AuthGate() {
             <div className="mt-4 pt-3 border-t border-line flex items-center justify-between gap-3">
               <button
                 type="button"
-                className="text-[11px] text-text-dim hover:text-text rounded-sm"
+                className="text-[13px] text-text-dim hover:text-text rounded-sm"
                 onClick={() => setMode(mode === "login" ? "register" : "login")}
               >
                 {mode === "login" ? "Need an account? Register" : "Have an account? Sign in"}
               </button>
               <button
                 type="button"
-                className="inline-flex items-center gap-1 text-[11px] text-text-dim hover:text-text rounded-sm"
+                className="inline-flex items-center gap-1 text-[13px] text-text-dim hover:text-text rounded-sm"
                 onClick={() => setView("home")}
               >
                 <ArrowLeft size={12} aria-hidden="true" />

@@ -56,14 +56,14 @@ function clipCount(project: Project): number {
 }
 
 const HEAD = "fw-label px-3 py-2 text-left font-medium whitespace-nowrap";
-const CELL = "px-3 text-xs text-text-dim whitespace-nowrap";
+const CELL = "px-4 text-[13px] text-text-dim whitespace-nowrap";
 
 /* ------------------------------------------------------------ project row */
 
 function ProjectRow({ project, onOpen }: { project: Project; onOpen(p: Project): void }) {
   return (
-    <tr className="relative h-9 transition-colors hover:bg-panel-raised/50 focus-within:bg-panel-raised/50">
-      <td className="px-3 max-w-0">
+    <tr className="relative h-11 transition-colors hover:bg-panel-raised/50 focus-within:bg-panel-raised/50">
+      <td className="px-4 max-w-0">
         <button
           type="button"
           onClick={() => onOpen(project)}
@@ -71,13 +71,13 @@ function ProjectRow({ project, onOpen }: { project: Project; onOpen(p: Project):
           title={`Open “${project.name}”`}
         >
           <Film
-            size={13}
+            size={14}
             className="shrink-0 text-text-dim group-hover:text-accent"
             aria-hidden="true"
           />
-          <span className="truncate text-[13px] font-medium text-text">{project.name}</span>
+          <span className="truncate text-[14px] font-medium text-text">{project.name}</span>
           <ArrowRight
-            size={12}
+            size={13}
             className="shrink-0 text-text-dim opacity-0 -translate-x-0.5 transition-all group-hover:opacity-100 group-hover:translate-x-0"
             aria-hidden="true"
           />
@@ -193,58 +193,62 @@ export default function Dashboard() {
       <AppHeader active="home" />
 
       <main className="flex-1 min-h-0 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1680px] px-5 sm:px-6 lg:px-8 py-6">
-          {/* Toolbar ---------------------------------------------------- */}
-          <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-line">
+        <div className="mx-auto w-full max-w-[1680px] px-5 sm:px-6 lg:px-8 py-7">
+          {/* Workspace header ------------------------------------------- */}
+          <div className="flex flex-wrap items-end justify-between gap-5 pb-5 border-b border-line">
             <div className="min-w-0">
-              <h1 className="text-lg font-semibold tracking-[-0.01em] leading-tight">Projects</h1>
-              <p className="text-xs text-text-dim mt-1 tabular-nums">
+              <p className="text-xs font-medium tracking-[0.06em] uppercase text-text-dim mb-2">Workspace</p>
+              <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-tight">Projects</h1>
+              <p className="text-[14px] text-text-dim mt-2 max-w-xl leading-relaxed">
+                Local video projects stored in this browser. Open one to edit, or create a new project.
+              </p>
+              <p className="text-xs text-text-dim mt-2 tabular-nums">
                 {projects === null
                   ? "Reading local storage…"
-                  : `${projects.length} project${projects.length === 1 ? "" : "s"} in this browser`}
-                {storage !== null ? ` · ${formatBytes(storage)} used` : ""}
+                  : `${projects.length} project${projects.length === 1 ? "" : "s"}`}
+                {storage !== null ? <span className="text-text-dim/70"> · {formatBytes(storage)} used</span> : null}
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <div className="relative">
                 <Search
-                  size={13}
-                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-dim pointer-events-none"
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-text-dim pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
                   value={filter}
                   onChange={(event) => setFilter(event.target.value)}
-                  placeholder="Filter projects"
+                  placeholder="Filter by name"
                   aria-label="Filter projects by name"
-                  className="h-[30px] w-[190px] pl-7 pr-7 bg-panel border border-line rounded-sm text-xs text-text outline-none focus:border-accent placeholder:text-text-dim/60"
+                  className="h-[34px] w-[220px] pl-8 pr-8 bg-panel border border-line rounded text-[13px] text-text outline-none focus:border-accent placeholder:text-text-dim/60"
                 />
                 {filter ? (
                   <button
                     type="button"
                     onClick={() => setFilter("")}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 w-5 h-5 inline-flex items-center justify-center rounded-sm text-text-dim hover:text-text hover:bg-panel-raised"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 inline-flex items-center justify-center rounded text-text-dim hover:text-text hover:bg-panel-raised"
                     title="Clear filter"
                   >
-                    <X size={12} aria-hidden="true" />
+                    <X size={13} aria-hidden="true" />
                     <span className="sr-only">Clear filter</span>
                   </button>
                 ) : null}
               </div>
               <Btn variant="primary" onClick={createProject}>
-                <Plus size={14} aria-hidden="true" /> New project
+                <Plus size={15} aria-hidden="true" /> New project
               </Btn>
             </div>
           </div>
 
           {projectError ? (
-            <p className="text-xs text-bad mt-3" role="alert">
+            <p className="text-[13px] text-bad mt-4" role="alert">
               Could not read local projects: {projectError}
             </p>
           ) : null}
 
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px] items-start pt-5">
+          <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px] items-start">
             {/* Project table ------------------------------------------ */}
             <section className="fw-panel rounded overflow-hidden" aria-label="Projects">
               {filtered === null ? (
@@ -255,10 +259,10 @@ export default function Dashboard() {
                 </div>
               ) : filtered.length === 0 ? (
                 <div className="px-5 py-10">
-                  <p className="text-sm font-medium">
+                  <p className="text-[15px] font-medium">
                     {filter ? "No matching projects" : "No projects yet"}
                   </p>
-                  <p className="text-xs text-text-dim mt-1 max-w-md leading-relaxed">
+                  <p className="text-[13px] text-text-dim mt-1.5 max-w-md leading-relaxed">
                     {filter
                       ? `Nothing in this browser matches “${filter}”.`
                       : "Projects live in this browser's IndexedDB. Create one to import media, cut on the timeline, then export or sign the result."}
@@ -315,8 +319,8 @@ export default function Dashboard() {
               ) : status === "anon" ? (
                 <>
                   <section>
-                    <h2 className="fw-label mb-2">Secure Studio</h2>
-                    <p className="text-xs text-text-dim leading-relaxed">
+                    <h2 className="fw-label mb-3">Secure Studio</h2>
+                    <p className="text-[13px] text-text-dim leading-relaxed">
                       Signing, encryption and certificate management need a local account. The
                       editor and your projects stay available without one.
                     </p>
@@ -326,8 +330,8 @@ export default function Dashboard() {
                   </section>
 
                   <section>
-                    <h2 className="fw-label mb-2">How it works</h2>
-                    <dl className="text-xs border-t border-line">
+                    <h2 className="fw-label mb-3">How it works</h2>
+                    <dl className="text-[13px] border-t border-line">
                       {[
                         ["Keys", "Generated in this browser"],
                         ["Certificates", "Issued by the local CA"],
@@ -335,7 +339,7 @@ export default function Dashboard() {
                       ].map(([term, detail]) => (
                         <div
                           key={term}
-                          className="flex items-baseline justify-between gap-3 py-1.5 border-b border-line"
+                          className="flex items-baseline justify-between gap-3 py-2 border-b border-line"
                         >
                           <dt className="text-text-dim shrink-0">{term}</dt>
                           <dd className="text-text text-right">{detail}</dd>
@@ -349,13 +353,13 @@ export default function Dashboard() {
                   <section>
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <h2 className="fw-label">Session</h2>
-                      <span className="flex items-center gap-1.5 text-[11px] text-text-dim">
+                      <span className="flex items-center gap-1.5 text-xs text-text-dim">
                         <span className="w-1.5 h-1.5 rounded-full bg-ok" aria-hidden="true" />
                         Active
                       </span>
                     </div>
-                    <p className="text-sm font-medium truncate">{user?.username}</p>
-                    <p className="text-[11px] text-text-dim mt-0.5">
+                    <p className="text-[15px] font-medium truncate">{user?.username}</p>
+                    <p className="text-xs text-text-dim mt-1">
                       Local account · HttpOnly session cookie
                     </p>
                     <div className="flex items-center gap-2 mt-3">
@@ -369,14 +373,14 @@ export default function Dashboard() {
                   </section>
 
                   <section>
-                    <h2 className="fw-label mb-2">Security records</h2>
+                    <h2 className="fw-label mb-3">Security records</h2>
                     {statsError ? (
-                      <p className="text-[11px] text-warn leading-relaxed">
+                      <p className="text-[13px] text-warn leading-relaxed">
                         Local API unreachable — counters unavailable. Start it with{" "}
                         <code className="fw-mono">npm run server</code>.
                       </p>
                     ) : stats ? (
-                      <dl className="text-xs border-t border-line">
+                      <dl className="text-[13px] border-t border-line">
                         {(
                           [
                             ["Key pairs", String(stats.keyPairs)],
@@ -387,7 +391,7 @@ export default function Dashboard() {
                         ).map(([term, value]) => (
                           <div
                             key={term}
-                            className="flex items-baseline justify-between gap-3 py-1.5 border-b border-line"
+                            className="flex items-baseline justify-between gap-3 py-2 border-b border-line"
                           >
                             <dt className="text-text-dim">{term}</dt>
                             <dd className="text-text tabular-nums text-right">{value}</dd>
@@ -405,17 +409,17 @@ export default function Dashboard() {
                       <button
                         type="button"
                         onClick={() => setPage("activity")}
-                        className="text-[11px] text-text-dim hover:text-text rounded-sm"
+                        className="text-xs text-text-dim hover:text-text rounded-sm"
                       >
                         View all
                       </button>
                     </div>
                     {stats && stats.recentAudit.length > 0 ? (
-                      <ul className="text-xs">
+                      <ul className="text-[13px]">
                         {stats.recentAudit.slice(0, 5).map((entry) => (
                           <li
                             key={entry.id}
-                            className="flex items-center gap-2 py-1.5 border-b border-line last:border-0"
+                            className="flex items-center gap-2.5 py-2 border-b border-line last:border-0"
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full shrink-0 ${
@@ -427,14 +431,14 @@ export default function Dashboard() {
                               {entry.action}
                             </span>
                             <span className="flex-1" />
-                            <span className="text-[11px] text-text-dim tabular-nums shrink-0">
+                            <span className="text-xs text-text-dim tabular-nums shrink-0">
                               {relTime(entry.timestamp)}
                             </span>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-[11px] text-text-dim py-1.5">
+                      <p className="text-[13px] text-text-dim py-1.5">
                         {stats ? "No actions recorded yet." : "Waiting for the local API…"}
                       </p>
                     )}
@@ -444,7 +448,7 @@ export default function Dashboard() {
             </aside>
           </div>
 
-          <p className="text-[11px] text-text-dim/70 leading-relaxed border-t border-line mt-6 pt-3">
+          <p className="text-xs text-text-dim/70 leading-relaxed border-t border-line mt-8 pt-4">
             Projects: IndexedDB · Accounts and audit records: local SQLite · Private keys:
             non-extractable CryptoKeys in this browser.
           </p>

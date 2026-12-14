@@ -122,14 +122,14 @@ export default function SecurityStudio() {
         {/* Side navigation ------------------------------------------- */}
         <nav
           aria-label="Secure Studio"
-          className="w-[212px] shrink-0 border-r border-line bg-panel overflow-y-auto py-3"
+          className="w-[228px] shrink-0 border-r border-line bg-panel overflow-y-auto py-4"
         >
           {GROUPS.map((group, index) => {
             const items = NAV.filter((item) => item.group === group);
             if (items.length === 0) return null;
             return (
               <div key={group} className={index === 0 ? "" : "mt-5"}>
-                <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-text-dim/60">
+                <p className="px-3 mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-dim/70">
                   {GROUP_LABELS[group]}
                 </p>
                 <ul>
@@ -142,7 +142,7 @@ export default function SecurityStudio() {
                           type="button"
                           onClick={() => setPage(item.page)}
                           aria-current={active ? "page" : undefined}
-                          className={`w-full flex items-center gap-2 h-[30px] pl-[10px] pr-2 border-l-2 text-xs text-left transition-colors ${
+                          className={`w-full flex items-center gap-2 h-[34px] pl-3 pr-2 border-l-2 text-[13px] text-left transition-colors ${
                             active
                               ? "border-l-accent bg-accent/[0.08] text-text"
                               : "border-l-transparent text-text-dim hover:text-text hover:bg-panel-raised/60"
@@ -166,7 +166,7 @@ export default function SecurityStudio() {
 
         {/* Page content ----------------------------------------------- */}
         <main className="flex-1 min-w-0 overflow-y-auto">
-          <div className="px-5 sm:px-6 lg:px-8 py-5">
+          <div className="px-5 sm:px-6 lg:px-8 py-6">
             <ActivePage />
           </div>
         </main>

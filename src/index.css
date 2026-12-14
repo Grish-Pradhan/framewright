@@ -4,39 +4,33 @@
 /*
  * Framewright design tokens.
  *
- * One neutral graphite surface ramp, one interactive accent, and a small set of
- * semantic status colours.  Everything else is typography and hairline rules —
- * no gradients, glows, or decorative fills.  The editor and the security
- * surfaces share these tokens, so the product reads as one application.
+ * Graphite surfaces, clear type, one action colour.  No gradients/glow — the
+ * depth comes from surface steps and borders.  Shared by the editor and the
+ * security surfaces so the product reads as one application.
  *
- * Contrast (WCAG 2.2 AA, normal text):
- *   text       #E7EBF1 on panel #15191F  → 13.9:1
- *   text-dim   #99A3B2 on panel #15191F  →  7.1:1
- *   accent     #4C8DFF on panel #15191F  →  5.9:1
- *   on-accent  #FFFFFF on accent-strong #2F6BE4 → 4.8:1
- *   ok/warn/bad text all ≥ 4.6:1 on panel
+ * Contrast (WCAG 2.2 AA, normal text, against panel #171B21):
+ *   text #EDF1F6 → 14.8:1   text-dim #A3ADB9 → 7.5:1   accent #5B9BFF → 6.3:1
  */
 @theme {
-  --color-canvas: #0e1116;
-  --color-panel: #15191f;
-  --color-panel-raised: #1c2129;
-  --color-line: #252b34;
-  --color-line-strong: #333b47;
+  --color-canvas: #101318;
+  --color-panel: #171b21;
+  --color-panel-raised: #1f252d;
+  --color-line: #2a313b;
+  --color-line-strong: #3a4452;
 
-  --color-accent: #4c8dff;
-  --color-accent-strong: #2f6be4;
-  --color-accent-soft: #4c8dff26;
+  --color-accent: #5b9bff;
+  --color-accent-strong: #3f7df0;
+  --color-accent-soft: #5b9bff2e;
 
-  --color-text: #e7ebf1;
-  --color-text-dim: #99a3b2;
+  --color-text: #edf1f6;
+  --color-text-dim: #a3adb9;
 
-  --color-ok: #4cb782;
-  --color-warn: #d7a44a;
-  --color-bad: #e5675f;
+  --color-ok: #57c28a;
+  --color-warn: #e0b15a;
+  --color-bad: #f07167;
 
-  /* `signal` is the long-standing brand gold used by the editor chrome;
-     it now doubles as the warning tone and nothing else. */
-  --color-signal: #d7a44a;
+  /* brand gold used by editor chrome; also the warning tone */
+  --color-signal: #e0b15a;
 
   --font-display: "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
@@ -57,8 +51,8 @@ body {
   background: var(--color-canvas);
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.45;
   font-feature-settings: "cv05" 1, "cv08" 1;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
@@ -95,12 +89,11 @@ body {
   border: 1px solid var(--color-line);
 }
 
-/* Micro label: table column heads and unit captions only.
-   Using it above ordinary headings is what makes a UI read as decorative. */
+/* Micro label: table column heads and unit captions only. */
 .fw-label {
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.07em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-text-dim);
 }
