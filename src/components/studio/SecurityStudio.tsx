@@ -20,12 +20,14 @@ import {
   PenLine,
   Share2,
   ShieldCheck,
+  Vault,
 } from "lucide-react";
 import { useEffect } from "react";
 import { useAuth } from "../../lib/security/authStore";
 import { useAppView, type StudioPage } from "../../lib/security/appView";
 import AuthGate from "./AuthGate";
 import DashboardPage from "./pages/DashboardPage";
+import VaultPage from "./pages/VaultPage";
 import KeysPage from "./pages/KeysPage";
 import CertificatesPage from "./pages/CertificatesPage";
 import SignPage from "./pages/SignPage";
@@ -47,6 +49,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { page: "dashboard", label: "Dashboard", icon: LayoutDashboard, group: "overview" },
+  { page: "vault", label: "Secure Vault", icon: Vault, group: "overview" },
   { page: "keys", label: "Key Management", icon: KeyRound, group: "keys" },
   { page: "certificates", label: "Certificate Manager", icon: BadgeCheck, group: "keys" },
   { page: "sign", label: "Sign Video", icon: PenLine, group: "videos" },
@@ -69,6 +72,7 @@ const GROUP_LABELS: Record<NavItem["group"], string> = {
 
 const PAGES: Record<StudioPage, () => React.JSX.Element> = {
   dashboard: DashboardPage,
+  vault: VaultPage,
   keys: KeysPage,
   certificates: CertificatesPage,
   sign: SignPage,

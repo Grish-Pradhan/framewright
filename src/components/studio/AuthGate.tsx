@@ -6,9 +6,15 @@
  */
 
 import { useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { HardDrive, KeyRound, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../lib/security/authStore";
 import { Btn, Card, Field, Input, Notice, PageHeader } from "./ui";
+
+const HIGHLIGHTS: { icon: typeof KeyRound; text: string }[] = [
+  { icon: KeyRound, text: "Keys stay in this browser" },
+  { icon: ShieldCheck, text: "Sign · encrypt · verify" },
+  { icon: HardDrive, text: "100% local, no cloud" },
+];
 
 export default function AuthGate() {
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -30,15 +36,35 @@ export default function AuthGate() {
 
   return (
     <div className="h-full flex items-center justify-center overflow-y-auto py-8">
-      <div className="w-[400px] max-w-[92vw]">
-        <div className="flex items-center gap-2.5 mb-4 justify-center">
-          <div className="w-9 h-9 rounded-lg bg-accent/15 border border-accent/40 flex items-center justify-center">
-            <ShieldCheck size={18} className="text-accent" />
+      {/* ambient glow behind the card */}
+      <div
+        className="fixed inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(45% 35% at 50% 42%, rgba(139,92,246,0.16) 0%, rgba(245,184,75,0.05) 45%, transparent 70%)",
+        }}
+      />
+      <div className="w-[420px] max-w-[92vw] relative">
+        <div className="flex items-center gap-3 mb-4 justify-center">
+          <div className="w-11 h-11 rounded-xl bg-accent/15 border border-accent/40 flex items-center justify-center shadow-lg shadow-accent/20">
+            <ShieldCheck size={22} className="text-accent" />
           </div>
           <div>
-            <p className="font-display font-semibold text-[15px] tracking-tight">Framewright Secure Studio</p>
-            <p className="text-[11px] text-text-dim">Local PKI · signing · encryption</p>
+            <p className="font-display font-semibold text-base tracking-tight">Framewright Secure Studio</p>
+            <p className="text-[11px] text-text-dim">Local PKI · signing · encryption · verified footage</p>
           </div>
+        </div>
+
+        <div className="flex justify-center gap-1.5 mb-4 flex-wrap">
+          {HIGHLIGHTS.map(({ icon: Icon, text }) => (
+            <span
+              key={text}
+              className="inline-flex items-center gap-1.5 text-[10px] text-text-dim px-2.5 py-1 rounded-full border border-line bg-panel-raised"
+            >
+              <Icon size={11} className="text-signal" />
+              {text}
+            </span>
+          ))}
         </div>
 
         <Card>

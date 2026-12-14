@@ -11,6 +11,7 @@ export type AppView = "editor" | "studio";
 
 export type StudioPage =
   | "dashboard"
+  | "vault"
   | "keys"
   | "certificates"
   | "sign"
