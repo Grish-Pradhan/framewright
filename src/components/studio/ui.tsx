@@ -67,7 +67,7 @@ export function Card({
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-accent-strong text-white hover:bg-[#3572dc] border border-transparent",
+  primary: "bg-accent text-[#0e0f11] hover:bg-[#f0b72e] border border-transparent font-semibold",
   secondary: "bg-transparent text-text border border-line hover:bg-panel-raised hover:border-line-strong",
   ghost: "text-text-dim hover:text-text hover:bg-panel-raised border border-transparent",
   danger: "bg-transparent text-bad border border-bad/35 hover:bg-bad/10",

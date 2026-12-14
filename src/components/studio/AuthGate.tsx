@@ -9,7 +9,7 @@
  */
 
 import { useState } from "react";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../../lib/security/authStore";
 import { useAppView } from "../../lib/security/appView";
 import { Btn, Field, Input, Notice } from "./ui";
@@ -44,31 +44,32 @@ export default function AuthGate() {
     <div className="flex-1 min-h-0 overflow-y-auto">
       <div className="min-h-full grid lg:grid-cols-[minmax(0,1fr)_440px]">
         {/* Context column ------------------------------------------- */}
-        <div className="hidden lg:flex flex-col justify-between gap-10 border-r border-line bg-panel px-10 py-8">
+        <div className="hidden lg:flex flex-col justify-between gap-10 border-r border-line bg-panel/40 px-10 py-10">
           <div>
-            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-text-dim">
-              <ShieldCheck size={13} className="text-accent" aria-hidden="true" />
-              Secure Studio
-            </p>
-            <h1 className="text-[26px] font-semibold tracking-[-0.02em] leading-snug mt-5 max-w-[22rem]">
-              Prove where a video came from, and who has seen it.
+            <div className="inline-flex items-center gap-2.5 border border-line rounded-full px-3.5 py-2 mb-6">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
+              <span className="font-mono text-[11px] font-medium tracking-[0.02em] text-text-dim">00:00:01:00 — SECURE STUDIO</span>
+            </div>
+            <h1 className="font-display text-[40px] font-bold tracking-[-0.025em] leading-[1.05] max-w-[26rem]">
+              Prove where a video came from.
+              <span className="block text-accent">Control who sees it.</span>
             </h1>
-            <p className="text-[14px] text-text-dim mt-3 max-w-[26rem] leading-relaxed">
+            <p className="text-[16px] text-text-dim mt-5 max-w-[28rem] leading-relaxed">
               Sign footage, encrypt deliverables for a specific recipient, and keep a local record
               of every operation. The editor and your projects stay open without an account.
             </p>
 
-            <dl className="mt-8 max-w-[26rem] border-t border-line text-[13px]">
+            <dl className="mt-8 max-w-[28rem] border-t border-line text-[13px]">
               {FACTS.map(({ term, detail }) => (
-                <div key={term} className="py-2 border-b border-line">
+                <div key={term} className="py-3 border-b border-line">
                   <dt className="text-text font-medium">{term}</dt>
-                  <dd className="text-text-dim mt-0.5 leading-relaxed">{detail}</dd>
+                  <dd className="text-text-dim mt-1 leading-relaxed">{detail}</dd>
                 </div>
               ))}
             </dl>
           </div>
 
-          <p className="text-xs text-text-dim/70 max-w-[26rem] leading-relaxed">
+          <p className="text-xs text-text-dim/70 max-w-[28rem] leading-relaxed">
             The local certificate authority is a <em>demonstration</em> trust anchor for this
             machine. It does not establish globally trusted identities.
           </p>
@@ -76,11 +77,12 @@ export default function AuthGate() {
 
         {/* Form column ---------------------------------------------- */}
         <div className="flex items-start lg:items-center justify-center px-6 py-10">
-          <div className="w-full max-w-[340px]">
-            <h2 className="text-[20px] font-semibold tracking-[-0.01em]">
+          <div className="w-full max-w-[360px]">
+            <p className="font-mono text-[11px] tracking-[0.06em] text-text-dim uppercase mb-3">{mode === "login" ? "Account access" : "New account"}</p>
+            <h2 className="font-display text-[32px] font-bold tracking-[-0.02em] leading-tight">
               {mode === "login" ? "Sign in" : "Create an account"}
             </h2>
-            <p className="text-[14px] text-text-dim mt-1.5 leading-relaxed">
+            <p className="text-[15px] text-text-dim mt-2 leading-relaxed">
               {mode === "login"
                 ? "Use the account you created on this machine."
                 : "The account is stored in the local database only."}
