@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Typecheck (frontend + backend)
+        run: npm run typecheck
+
+      - name: Build (tsc -b + vite build)
+        run: npm run build
+
+      - name: Security test suite (shared crypto, API, attack lab)
+        run: npm run test:security
+
+      - name: Initialize local CA (smoke)
+        run: npm run ca:init
+
+      - name: Seed demo identities (smoke)
+        run: npm run demo:seed

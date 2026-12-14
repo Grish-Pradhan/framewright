@@ -1,0 +1,52 @@
+{
+  "name": "framewright",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "postinstall": "npm --prefix server install",
+    "setup": "npm install && npm run db:migrate && npm run ca:init",
+    "dev": "concurrently -k -n server,ui -c blue,magenta \"npm:dev:server\" \"vite\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:ui": "vite",
+    "server": "npm --prefix server run start",
+    "db:migrate": "npm --prefix server run db:migrate",
+    "ca:init": "npm --prefix server run ca:init",
+    "demo:seed": "npm --prefix server run demo:seed",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b && npm --prefix server run typecheck",
+    "test": "npm run test:security",
+    "test:security": "npm --prefix server test",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
+    "@noble/hashes": "^1.8.0",
+    "@peculiar/x509": "^3.1.0",
+    "idb": "^8.0.3",
+    "immer": "^11.1.18",
+    "lucide-react": "^1.45.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "reflect-metadata": "^0.2.2",
+    "uuid": "^14.0.2",
+    "zundo": "^2.3.0",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "autoprefixer": "^10.6.0",
+    "concurrently": "^10.1.0",
+    "oxlint": "^1.81.0",
+    "postcss": "^8.5.28",
+    "tailwindcss": "^4.3.3",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  }
+}
