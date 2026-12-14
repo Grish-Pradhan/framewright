@@ -33,3 +33,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local report artifacts
+Framewright_Secure_Studio_Report.docx
+Framewright_Secure_Studio_Report.md
+framewrightprocess.png
+report_code_*.png
