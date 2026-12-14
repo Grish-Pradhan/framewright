@@ -47,11 +47,16 @@ media library with thumbnails and waveforms, text/captions/stickers/filters/
 effects/keyframes with undo/redo, project management in IndexedDB, and export
 to WebM/MP4 — all client-side.
 
+The app opens on a global **Dashboard**: recent projects read live from
+IndexedDB with one-click open/new, storage usage, and a Secure Studio status
+rail (session, key/certificate counters, recent audit events — or a sign-in
+prompt when signed out).
+
 ### Security Studio (new)
 
 | Area | What it does |
 | --- | --- |
-| **Dashboard** | Live counters and recent events read from the local database |
+| **Secure Vault** | At-a-glance overview of keys, certificates, signed and received videos |
 | **Key Management** | Generate ECDSA P-256 + RSA-OAEP-3072 pairs in the browser; non-extractable vault storage; PBKDF2+AES-256-GCM encrypted backups; import/restore |
 | **Certificate Manager** | Local CA: issue, validate, expire, revoke, trust anchors, external import; self-signed vs local-CA vs external clearly distinguished |
 | **Sign Video** | SHA-256 → ECDSA → `.fwsig` package; server re-hashes and re-verifies before storing |

@@ -10,6 +10,7 @@ import ExportDialog from "./components/export/ExportDialog";
 import ProjectsDialog from "./components/layout/ProjectsDialog";
 import ErrorToasts from "./components/layout/ErrorToasts";
 import SecurityStudio from "./components/studio/SecurityStudio";
+import Dashboard from "./components/dashboard/Dashboard";
 import { useAppView } from "./lib/security/appView";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 
@@ -77,6 +78,17 @@ export default function App() {
     return (
       <div className="h-screen w-screen bg-canvas text-text overflow-hidden">
         <SecurityStudio />
+        <ErrorToasts />
+      </div>
+    );
+  }
+
+  // The global dashboard is the app's landing page — it reads IndexedDB
+  // itself, so it renders even while the editor project is still loading.
+  if (view === "home") {
+    return (
+      <div className="h-screen w-screen bg-canvas text-text overflow-hidden">
+        <Dashboard />
         <ErrorToasts />
       </div>
     );

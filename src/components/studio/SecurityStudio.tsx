@@ -12,7 +12,6 @@ import {
   BadgeCheck,
   FlaskConical,
   KeyRound,
-  LayoutDashboard,
   Lock,
   LockOpen,
   LogOut,
@@ -26,7 +25,6 @@ import { useEffect } from "react";
 import { useAuth } from "../../lib/security/authStore";
 import { useAppView, type StudioPage } from "../../lib/security/appView";
 import AuthGate from "./AuthGate";
-import DashboardPage from "./pages/DashboardPage";
 import VaultPage from "./pages/VaultPage";
 import KeysPage from "./pages/KeysPage";
 import CertificatesPage from "./pages/CertificatesPage";
@@ -48,7 +46,6 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { page: "dashboard", label: "Dashboard", icon: LayoutDashboard, group: "overview" },
   { page: "vault", label: "Secure Vault", icon: Vault, group: "overview" },
   { page: "keys", label: "Key Management", icon: KeyRound, group: "keys" },
   { page: "certificates", label: "Certificate Manager", icon: BadgeCheck, group: "keys" },
@@ -71,7 +68,6 @@ const GROUP_LABELS: Record<NavItem["group"], string> = {
 };
 
 const PAGES: Record<StudioPage, () => React.JSX.Element> = {
-  dashboard: DashboardPage,
   vault: VaultPage,
   keys: KeysPage,
   certificates: CertificatesPage,
@@ -116,12 +112,19 @@ export default function SecurityStudio() {
       <header className="h-14 shrink-0 flex items-center justify-between px-4 border-b border-line bg-panel">
         <div className="flex items-center gap-3 min-w-0">
           <button
+            onClick={() => setView("home")}
+            className="flex items-center gap-1.5 text-xs text-text-dim hover:text-text px-2 py-1.5 rounded-md hover:bg-panel-raised"
+            title="Back to the Framewright dashboard"
+          >
+            <ArrowLeft size={14} />
+            <span className="hidden sm:inline">Dashboard</span>
+          </button>
+          <button
             onClick={() => setView("editor")}
             className="flex items-center gap-1.5 text-xs text-text-dim hover:text-text px-2 py-1.5 rounded-md hover:bg-panel-raised"
             title="Back to the video editor"
           >
-            <ArrowLeft size={14} />
-            <span className="hidden sm:inline">Editor</span>
+            Editor
           </button>
           <div className="w-px h-5 bg-line" />
           <div className="flex items-center gap-2">

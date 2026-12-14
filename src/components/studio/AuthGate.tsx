@@ -6,8 +6,9 @@
  */
 
 import { useState } from "react";
-import { HardDrive, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowLeft, HardDrive, KeyRound, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../lib/security/authStore";
+import { useAppView } from "../../lib/security/appView";
 import { Btn, Card, Field, Input, Notice, PageHeader } from "./ui";
 
 const HIGHLIGHTS: { icon: typeof KeyRound; text: string }[] = [
@@ -24,6 +25,7 @@ export default function AuthGate() {
   const [password, setPassword] = useState("");
 
   const { login, register, busy, error } = useAuth();
+  const setView = useAppView((s) => s.setView);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -45,6 +47,15 @@ export default function AuthGate() {
         }}
       />
       <div className="w-[420px] max-w-[92vw] relative">
+        <button
+          type="button"
+          onClick={() => setView("home")}
+          className="flex items-center gap-1.5 text-xs text-text-dim hover:text-text mb-4 mx-auto px-2 py-1 rounded-md hover:bg-panel-raised"
+          title="Back to the Framewright dashboard"
+        >
+          <ArrowLeft size={13} />
+          Dashboard
+        </button>
         <div className="flex items-center gap-3 mb-4 justify-center">
           <div className="w-11 h-11 rounded-xl bg-accent/15 border border-accent/40 flex items-center justify-center shadow-lg shadow-accent/20">
             <ShieldCheck size={22} className="text-accent" />

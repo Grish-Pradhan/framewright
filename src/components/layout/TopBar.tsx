@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Redo2, Undo2, Download, FolderOpen, Plus, ShieldCheck } from "lucide-react";
+import {
+  Redo2,
+  Undo2,
+  Download,
+  FolderOpen,
+  LayoutDashboard,
+  Plus,
+  ShieldCheck,
+} from "lucide-react";
 import { useEditorStore, useTemporalStore } from "../../store/projectStore";
 import { useAppView } from "../../lib/security/appView";
 import logo from "../../../logo.png";
@@ -18,7 +26,11 @@ export default function TopBar({ onOpenProjects }: { onOpenProjects: () => void 
   return (
     <header className="h-14 shrink-0 flex items-center justify-between px-4 border-b border-line bg-panel">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="flex items-center gap-2 shrink-0">
+        <button
+          onClick={() => setView("home")}
+          className="flex items-center gap-2 shrink-0"
+          title="Dashboard"
+        >
           <div className="relative w-8 h-8 rounded-lg bg-black overflow-hidden flex items-center justify-center" aria-label="Framewright logo">
             <img
               src={logo}
@@ -29,7 +41,7 @@ export default function TopBar({ onOpenProjects }: { onOpenProjects: () => void 
           <span className="font-display font-semibold text-[15px] tracking-tight text-text hidden sm:inline">
             Framewright
           </span>
-        </div>
+        </button>
         <div className="w-px h-5 bg-line mx-1 hidden sm:block" />
         {editingName ? (
           <input
@@ -92,7 +104,14 @@ export default function TopBar({ onOpenProjects }: { onOpenProjects: () => void 
           <Plus size={17} />
         </button>
         <div className="w-px h-5 bg-line mx-1" />
-        <div className="w-px h-5 bg-line mx-1" />
+        <button
+          onClick={() => setView("home")}
+          className="flex items-center gap-1.5 text-xs text-text-dim hover:text-text bg-panel-raised hover:bg-line/60 border border-line px-2.5 py-1.5 rounded-md transition-colors"
+          title="Dashboard"
+        >
+          <LayoutDashboard size={15} />
+          <span className="hidden md:inline">Dashboard</span>
+        </button>
         <button
           onClick={() => setView("studio")}
           className="flex items-center gap-1.5 text-xs text-text-dim hover:text-text bg-panel-raised hover:bg-line/60 border border-line px-2.5 py-1.5 rounded-md transition-colors"
