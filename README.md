@@ -151,6 +151,27 @@ Full specifications: [docs/ALGORITHMS.md](docs/ALGORITHMS.md).
 
 ---
 
+## LAN access (other computers on your network)
+
+To let another computer on the same Wi-Fi/LAN open Framewright:
+
+```powershell
+npm run build
+npm run server
+```
+
+The server binds to `0.0.0.0` by default and prints a LAN URL, for example:
+
+```text
+[framewright] LAN access: http://192.168.1.50:4321
+```
+
+Open that URL from the other computer's browser. Make sure Windows Firewall allows inbound connections to Node/port `4321` (or the port you set).
+
+- Same-origin mode (recommended): build + `npm run server` serves the UI and API together on one port.
+- Dev mode: `npm run dev` also binds Vite to `0.0.0.0` (use the printed Network URL).
+- To restrict to this machine only: set `FRAMEWRIGHT_HOST=127.0.0.1`.
+
 ## Windows install & quick start
 
 **Prerequisites:** Node.js **26+** (`node -v`), npm 11+, Windows 10/11

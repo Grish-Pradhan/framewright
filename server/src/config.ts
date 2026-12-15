@@ -73,7 +73,9 @@ export const PATHS = {
 
 /** HTTP port of the API (and, in production, of the built frontend). */
 export const PORT = envInt("FRAMEWRIGHT_PORT", 4321);
-export const HOST = env("FRAMEWRIGHT_HOST", "127.0.0.1")!;
+// Bind to all interfaces so other computers on the LAN can access the app.
+// Set FRAMEWRIGHT_HOST=127.0.0.1 to restrict to this machine only.
+export const HOST = env("FRAMEWRIGHT_HOST", "0.0.0.0")!;
 
 /** Origins allowed to call the API with credentials. */
 export const ALLOWED_ORIGINS = (env(

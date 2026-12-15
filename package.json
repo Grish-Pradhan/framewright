@@ -6,9 +6,9 @@
   "scripts": {
     "postinstall": "npm --prefix server install",
     "setup": "npm install && npm run db:migrate && npm run ca:init",
-    "dev": "concurrently -k -n server,ui -c blue,magenta \"npm:dev:server\" \"vite\"",
+    "dev": "concurrently -k -n server,ui -c blue,magenta \"npm:dev:server\" \"vite --host 0.0.0.0\"",
     "dev:server": "npm --prefix server run dev",
-    "dev:ui": "vite",
+    "dev:ui": "vite --host 0.0.0.0",
     "server": "npm --prefix server run start",
     "db:migrate": "npm --prefix server run db:migrate",
     "ca:init": "npm --prefix server run ca:init",

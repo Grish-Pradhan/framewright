@@ -16,6 +16,7 @@ import "reflect-metadata"; // required before any @peculiar/x509 import
 import express from "express";
 import cookieParser from "cookie-parser";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import {
   ALLOWED_ORIGINS,
@@ -72,7 +73,12 @@ export function createApp(): express.Express {
   // --- CORS (credentials allowed only for known/trusted origins) -------------
   app.use((req, res, next) => {
     const origin = req.headers.origin;
-    const allowed = origin && (ALLOWED_ORIGINS.includes(origin) || origin === PUBLIC_ORIGIN);
+    const isLanDevOrigin =
+      !IS_PRODUCTION &&
+      typeof origin === "string" &&
+      /^https?:\/\/([a-zA-Z0-9.-]+|\[[0-9a-fA-F:]+\])(:\d+)?$/.test(origin);
+    const allowed =
+      origin && (ALLOWED_ORIGINS.includes(origin) || origin === PUBLIC_ORIGIN || isLanDevOrigin);
     if (allowed) {
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Access-Control-Allow-Credentials", "true");
@@ -194,9 +200,19 @@ export async function start(): Promise<{ app: express.Express; close: () => Prom
 
   const server = app.listen(PORT, HOST, () => {
     console.log(`[framewright] listening on http://${HOST}:${PORT}`);
+    if (HOST === "0.0.0.0" || HOST === "::") {
+      const nets = os.networkInterfaces();
+      for (const entries of Object.values(nets)) {
+        for (const net of entries ?? []) {
+          if (net.family === "IPv4" && !net.internal) {
+            console.log(`[framewright] LAN access: http://${net.address}:${PORT}`);
+          }
+        }
+      }
+    }
     console.log(`[framewright] data directory: ${PATHS.data}`);
     if (!fs.existsSync(path.join(PATHS.dist, "index.html"))) {
-      console.log("[framewright] frontend not built — run `npm run dev` for the UI on :5173.");
+      console.log("[framewright] frontend not built - run `npm run dev` for the UI on :5173.");
     }
   });
 

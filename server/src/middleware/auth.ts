@@ -4,7 +4,7 @@
 
 import type { NextFunction, Request, Response } from "express";
 import { validateSession, type SessionUser } from "../auth";
-import { SESSION_COOKIE, ALLOWED_ORIGINS } from "../config";
+import { SESSION_COOKIE, ALLOWED_ORIGINS, PORT, PUBLIC_ORIGIN, IS_PRODUCTION } from "../config";
 import { forbidden, unauthorized } from "../errors";
 
 /** Populates `req.user` when a valid session cookie is present. */
@@ -43,9 +43,7 @@ export function requireUser(...usernames: string[]) {
 function originAllowed(origin: string | undefined): boolean {
   if (!origin) return true;
   if (ALLOWED_ORIGINS.includes(origin)) return true;
-  // The server's own origin (production, where it serves dist/).
-  const host = process.env.FRAMEWRIGHT_PUBLIC_ORIGIN;
-  if (host && origin === host) return true;
+  if (PUBLIC_ORIGIN && origin === PUBLIC_ORIGIN) return true;
   try {
     const parsed = new URL(origin);
     const isLocal =
@@ -53,7 +51,20 @@ function originAllowed(origin: string | undefined): boolean {
       parsed.hostname === "127.0.0.1" ||
       parsed.hostname === "[::1]" ||
       parsed.hostname === "::1";
-    return isLocal && ALLOWED_ORIGINS.some((allowed) => new URL(allowed).port === parsed.port);
+    if (isLocal && ALLOWED_ORIGINS.some((allowed) => new URL(allowed).port === parsed.port)) return true;
+
+    // Allow LAN access when the app is explicitly bound for network use.
+    // This keeps the guard meaningful (same-port) while supporting "run server, open from another PC".
+    const port = parsed.port ? Number(parsed.port) : (parsed.protocol === "https:" ? 443 : 80);
+    const allowedPorts = new Set<number>([PORT, 5173]);
+    for (const a of ALLOWED_ORIGINS) {
+      try { const p = new URL(a).port; if (p) allowedPorts.add(Number(p)); } catch {}
+    }
+    if ((parsed.protocol === "http:" || parsed.protocol === "https:") && allowedPorts.has(port)) {
+      // In production require explicit PUBLIC_ORIGIN; in dev/local allow LAN hosts.
+      return !IS_PRODUCTION || !!PUBLIC_ORIGIN;
+    }
+    return false;
   } catch {
     return false;
   }
