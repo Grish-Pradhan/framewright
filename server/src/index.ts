@@ -18,6 +18,7 @@ import cookieParser from "cookie-parser";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import https from "node:https";
 import {
   ALLOWED_ORIGINS,
   HOST,
@@ -27,6 +28,8 @@ import {
   PORT,
   PUBLIC_ORIGIN,
   REPO_ROOT,
+  TLS_CERT_PATH,
+  TLS_KEY_PATH,
   TRUST_PROXY,
   initConfig,
 } from "./config";
@@ -198,14 +201,16 @@ export async function start(): Promise<{ app: express.Express; close: () => Prom
 
   const app = createApp();
 
-  const server = app.listen(PORT, HOST, () => {
-    console.log(`[framewright] listening on http://${HOST}:${PORT}`);
+  const tlsEnabled = Boolean(TLS_CERT_PATH && TLS_KEY_PATH);
+  const onListen = () => {
+    const scheme = tlsEnabled ? "https" : "http";
+    console.log(`[framewright] listening on ${scheme}://${HOST}:${PORT}`);
     if (HOST === "0.0.0.0" || HOST === "::") {
       const nets = os.networkInterfaces();
       for (const entries of Object.values(nets)) {
         for (const net of entries ?? []) {
           if (net.family === "IPv4" && !net.internal) {
-            console.log(`[framewright] LAN access: http://${net.address}:${PORT}`);
+            console.log(`[framewright] LAN access: ${scheme}://${net.address}:${PORT}`);
           }
         }
       }
@@ -214,7 +219,10 @@ export async function start(): Promise<{ app: express.Express; close: () => Prom
     if (!fs.existsSync(path.join(PATHS.dist, "index.html"))) {
       console.log("[framewright] frontend not built - run `npm run dev` for the UI on :5173.");
     }
-  });
+  };
+  const server = tlsEnabled
+    ? https.createServer({ cert: fs.readFileSync(TLS_CERT_PATH!), key: fs.readFileSync(TLS_KEY_PATH!) }, app).listen(PORT, HOST, onListen)
+    : app.listen(PORT, HOST, onListen);
 
   // Periodic housekeeping: expired sessions and certificate status refresh.
   const housekeeping = setInterval(

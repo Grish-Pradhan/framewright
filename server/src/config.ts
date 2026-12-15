@@ -92,6 +92,10 @@ export const PUBLIC_ORIGIN = env("FRAMEWRIGHT_PUBLIC_ORIGIN");
 /** Trust reverse proxy headers (set true when behind nginx/caddy/cloudflare). */
 export const TRUST_PROXY = env("FRAMEWRIGHT_TRUST_PROXY", "false") === "true";
 
+/** Optional HTTPS (needed for crypto.subtle on non-localhost devices). */
+export const TLS_CERT_PATH = env("FRAMEWRIGHT_TLS_CERT");
+export const TLS_KEY_PATH = env("FRAMEWRIGHT_TLS_KEY");
+
 /** Maximum upload size for videos/packages (bytes). */
 export const MAX_UPLOAD_BYTES = envInt("FRAMEWRIGHT_MAX_UPLOAD_BYTES", 4 * 1024 * 1024 * 1024);
 
