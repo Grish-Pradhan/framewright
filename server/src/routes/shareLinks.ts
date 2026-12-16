@@ -6,6 +6,7 @@ import { requireAuth } from "../middleware/auth";
 import { badRequest, forbidden, notFound } from "../errors";
 import { audit } from "../audit";
 import fs from "node:fs";
+import { openStorageStream } from "../storage";
 
 export const shareLinksRouter = Router();
 const now = () => Date.now();
@@ -83,27 +84,34 @@ shareLinksRouter.get("/:token", (req, res, next) => {
 shareLinksRouter.get("/:token/download", (req, res, next) => {
   try {
     const row = loadByToken(req.params.token);
-    if (row.permission !== "download" && row.permission !== "verify" && row.permission !== "view") throw forbidden("Not allowed.");
+    if (!["download","verify","view"].includes(row.permission)) throw forbidden("Not allowed.");
     if (row.resource_type === "signed_video") {
       const r = get<any>(`SELECT * FROM signed_videos WHERE id=?`, [row.resource_id]);
       if (!r) throw notFound("Resource not found.");
-      // download the signature package by default (safer than raw video); allow ?kind=video
       const kind = req.query.kind === "video" ? "video" : "signature";
-      const file = kind === "video" ? r.video_path : r.signature_path;
+      const relative = kind === "video" ? r.video_path : r.signature_path;
       const name = kind === "video" ? r.original_filename : `${r.original_filename}.fwsig`;
-      if (!fs.existsSync(file)) throw notFound("File missing.");
-      res.setHeader("Content-Type", kind === "video" ? "application/octet-stream" : "application/json");
-      res.setHeader("Content-Disposition", `attachment; filename="${name.replace(/"/g,'') }"`);
-      fs.createReadStream(file).pipe(res);
+      try {
+        const stream = openStorageStream(relative);
+        res.setHeader("Content-Type", kind === "video" ? "application/octet-stream" : "application/json");
+        res.setHeader("Content-Disposition", `attachment; filename="${String(name).replace(/"/g,'') }"`);
+        stream.pipe(res);
+      } catch {
+        throw notFound("File missing.");
+      }
       return;
     }
     if (row.resource_type === "encrypted_video") {
       const r = get<any>(`SELECT * FROM encrypted_videos WHERE id=?`, [row.resource_id]);
       if (!r) throw notFound("Resource not found.");
-      if (!fs.existsSync(r.package_path)) throw notFound("File missing.");
-      res.setHeader("Content-Type", "application/octet-stream");
-      res.setHeader("Content-Disposition", `attachment; filename="${r.package_id}.fwenc"`);
-      fs.createReadStream(r.package_path).pipe(res);
+      try {
+        const stream = openStorageStream(r.package_path);
+        res.setHeader("Content-Type", "application/octet-stream");
+        res.setHeader("Content-Disposition", `attachment; filename="${r.package_id}.fwenc"`);
+        stream.pipe(res);
+      } catch {
+        throw notFound("File missing.");
+      }
       return;
     }
     throw badRequest("Unsupported resource.");
