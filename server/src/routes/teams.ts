@@ -195,3 +195,62 @@ function mapInvite(r: any): TeamInvitationRecord {
   return { id:r.id, teamId:r.team_id, teamName:r.team_name, invitedUserId:r.invited_user_id, invitedUsername:r.invited_username,
     invitedBy:r.invited_by, invitedByUsername:r.invited_by_username, status:r.status, expiresAt:r.expires_at, createdAt:r.created_at, respondedAt:r.responded_at ?? null };
 }
+
+// --- team files / audit ---
+
+teamsRouter.get("/:teamId/files", (req, res, next) => {
+  try {
+    requireMember(req.params.teamId, req.user!.id);
+    const rows = all<any>(`SELECT tf.*, u.username as shared_by_username,
+      COALESCE(sv.original_filename, ev.original_filename, pr.name) as name
+      FROM team_files tf
+      JOIN users u ON u.id=tf.shared_by
+      LEFT JOIN signed_videos sv ON tf.resource_type='signed_video' AND sv.id=tf.resource_id
+      LEFT JOIN encrypted_videos ev ON tf.resource_type='encrypted_video' AND ev.id=tf.resource_id
+      LEFT JOIN projects pr ON tf.resource_type='project' AND pr.id=tf.resource_id
+      WHERE tf.team_id=? ORDER BY tf.created_at DESC`, [req.params.teamId]);
+    res.json({ files: rows.map(r => ({ id:r.id, teamId:r.team_id, resourceType:r.resource_type, resourceId:r.resource_id, sharedBy:r.shared_by, sharedByUsername:r.shared_by_username, visibility:r.visibility, createdAt:r.created_at, name:r.name })) });
+  } catch (e) { next(e); }
+});
+
+teamsRouter.post("/:teamId/files", (req, res, next) => {
+  try {
+    requireRole(req.params.teamId, req.user!.id, ["owner","admin","editor"]);
+    const body = z.object({ resourceType: z.enum(["signed_video","encrypted_video","project"]), resourceId: z.string().min(1), visibility: z.enum(["team","selected","public_verification"]).default("team") }).parse(req.body);
+    // owner of resource or admin/owner can share
+    const exists = get<any>(
+      body.resourceType === "signed_video" ? `SELECT user_id as owner FROM signed_videos WHERE id=?` :
+      body.resourceType === "encrypted_video" ? `SELECT sender_id as owner FROM encrypted_videos WHERE id=?` :
+      `SELECT user_id as owner FROM projects WHERE id=?`, [body.resourceId]);
+    if (!exists) throw notFound("Resource not found.");
+    const m = getMembership(req.params.teamId, req.user!.id)!;
+    if (exists.owner !== req.user!.id && !["owner","admin"].includes(m.role)) throw forbidden("Only resource owner or team admin/owner can share it.");
+    const fid = id();
+    try {
+      run(`INSERT INTO team_files (id,team_id,resource_type,resource_id,shared_by,visibility,created_at) VALUES (?,?,?,?,?,?,?)`,
+        [fid, req.params.teamId, body.resourceType, body.resourceId, req.user!.id, body.visibility, now()]);
+    } catch (e:any) {
+      if (String(e?.message||e).includes("UNIQUE")) throw conflict("Resource already shared with this team.");
+      throw e;
+    }
+    teamAudit(req.params.teamId, req.user!.id, "team.file_shared", body.resourceId, { resourceType: body.resourceType, visibility: body.visibility });
+    res.status(201).json({ ok: true, id: fid });
+  } catch (e) { next(e); }
+});
+
+teamsRouter.delete("/:teamId/files/:fileId", (req, res, next) => {
+  try {
+    requireRole(req.params.teamId, req.user!.id, ["owner","admin"]);
+    run(`DELETE FROM team_files WHERE id=? AND team_id=?`, [req.params.fileId, req.params.teamId]);
+    teamAudit(req.params.teamId, req.user!.id, "team.file_unshared", req.params.fileId);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+teamsRouter.get("/:teamId/audit", (req, res, next) => {
+  try {
+    requireRole(req.params.teamId, req.user!.id, ["owner","admin"]);
+    const rows = all<any>(`SELECT a.*, u.username as actor_username FROM team_audit_logs a LEFT JOIN users u ON u.id=a.actor_id WHERE a.team_id=? ORDER BY a.created_at DESC LIMIT 200`, [req.params.teamId]);
+    res.json({ events: rows.map(r => ({ id:r.id, teamId:r.team_id, actorId:r.actor_id, actorUsername:r.actor_username, action:r.action, resourceId:r.resource_id, metadata:r.metadata_json?JSON.parse(r.metadata_json):null, createdAt:r.created_at })) });
+  } catch (e) { next(e); }
+});
