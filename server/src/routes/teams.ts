@@ -153,6 +153,8 @@ teamsRouter.delete("/:teamId/members/:userId", (req, res, next) => {
     transaction(() => {
       run(`UPDATE team_members SET status='removed' WHERE team_id=? AND user_id=?`, [req.params.teamId, targetId]);
       run(`DELETE FROM file_permissions WHERE team_id=? AND user_id=?`, [req.params.teamId, targetId]);
+      // Mark encrypted packages shared to this team as needing re-share/re-encryption for future access.
+      run(`UPDATE encrypted_videos SET reshare_required=1 WHERE id IN (SELECT resource_id FROM team_files WHERE team_id=? AND resource_type='encrypted_video')`, [req.params.teamId]);
     });
     teamAudit(req.params.teamId, req.user!.id, self ? "team.left" : "team.member_removed", targetId);
     res.json({ ok: true });
@@ -243,6 +245,56 @@ teamsRouter.delete("/:teamId/files/:fileId", (req, res, next) => {
     requireRole(req.params.teamId, req.user!.id, ["owner","admin"]);
     run(`DELETE FROM team_files WHERE id=? AND team_id=?`, [req.params.fileId, req.params.teamId]);
     teamAudit(req.params.teamId, req.user!.id, "team.file_unshared", req.params.fileId);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+teamsRouter.post("/:teamId/join-requests", (req, res, next) => {
+  try {
+    const team = get<any>(`SELECT id,name FROM teams WHERE id=?`, [req.params.teamId]);
+    if (!team) throw notFound("Team not found.");
+    const existing = get<any>(`SELECT id,status FROM team_members WHERE team_id=? AND user_id=?`, [req.params.teamId, req.user!.id]);
+    if (existing && existing.status === "active") throw conflict("You are already a member of this team.");
+    const pending = get<any>(`SELECT id FROM team_join_requests WHERE team_id=? AND user_id=? AND status='pending'`, [req.params.teamId, req.user!.id]);
+    if (pending) throw conflict("Join request already pending.");
+    const rid = id();
+    run(`INSERT INTO team_join_requests (id,team_id,user_id,status,created_at) VALUES (?,?,?,?,?)`, [rid, req.params.teamId, req.user!.id, "pending", now()]);
+    teamAudit(req.params.teamId, req.user!.id, "team.join_requested", rid, { username: req.user!.username });
+    res.status(201).json({ ok: true, requestId: rid });
+  } catch (e) { next(e); }
+});
+
+teamsRouter.get("/:teamId/join-requests", (req, res, next) => {
+  try {
+    requireRole(req.params.teamId, req.user!.id, ["owner","admin"]);
+    const rows = all<any>(`SELECT jr.*, u.username FROM team_join_requests jr JOIN users u ON u.id=jr.user_id WHERE jr.team_id=? AND jr.status='pending' ORDER BY jr.created_at DESC`, [req.params.teamId]);
+    res.json({ requests: rows.map(r => ({ id:r.id, teamId:r.team_id, userId:r.user_id, username:r.username, status:r.status, createdAt:r.created_at })) });
+  } catch (e) { next(e); }
+});
+
+teamsRouter.post("/:teamId/join-requests/:requestId/approve", (req, res, next) => {
+  try {
+    requireRole(req.params.teamId, req.user!.id, ["owner","admin"]);
+    const jr = get<any>(`SELECT * FROM team_join_requests WHERE id=? AND team_id=?`, [req.params.requestId, req.params.teamId]);
+    if (!jr || jr.status !== "pending") throw notFound("Join request not found.");
+    transaction(() => {
+      run(`UPDATE team_join_requests SET status='approved', reviewed_by=?, reviewed_at=? WHERE id=?`, [req.user!.id, now(), jr.id]);
+      const existing = get<any>(`SELECT id FROM team_members WHERE team_id=? AND user_id=?`, [jr.team_id, jr.user_id]);
+      if (existing) run(`UPDATE team_members SET status='active' WHERE id=?`, [existing.id]);
+      else run(`INSERT INTO team_members (id,team_id,user_id,role,status,joined_at) VALUES (?,?,?,?, 'active', ?)`, [id(), jr.team_id, jr.user_id, "viewer", now()]);
+    });
+    teamAudit(req.params.teamId, req.user!.id, "team.join_approved", jr.user_id);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+teamsRouter.post("/:teamId/join-requests/:requestId/reject", (req, res, next) => {
+  try {
+    requireRole(req.params.teamId, req.user!.id, ["owner","admin"]);
+    const jr = get<any>(`SELECT * FROM team_join_requests WHERE id=? AND team_id=?`, [req.params.requestId, req.params.teamId]);
+    if (!jr || jr.status !== "pending") throw notFound("Join request not found.");
+    run(`UPDATE team_join_requests SET status='rejected', reviewed_by=?, reviewed_at=? WHERE id=?`, [req.user!.id, now(), jr.id]);
+    teamAudit(req.params.teamId, req.user!.id, "team.join_rejected", jr.user_id);
     res.json({ ok: true });
   } catch (e) { next(e); }
 });

@@ -6,6 +6,18 @@ import type { TeamInvitationRecord, TeamMemberRecord, TeamRecord } from "../../.
 
 type TeamFile = { id:string; teamId:string; resourceType:string; resourceId:string; sharedByUsername?:string; visibility:string; createdAt:number; name?:string };
 type AuditEvent = { id:string; actorUsername?:string; action:string; resourceId?:string; createdAt:number };
+type JoinReq = { id:string; userId:string; username:string; createdAt:number };
+
+function JoinRequests({ teamId, onDone }: { teamId: string; onDone: ()=>Promise<void> }) {
+  const [items,setItems]=useState<JoinReq[]>([]);
+  const [err,setErr]=useState<string|null>(null);
+  const load=useCallback(async()=>{ try{ const r=await apiGet<{requests:JoinReq[]}>(`/api/teams/${teamId}/join-requests`); setItems(r.requests??[]);}catch(e){ setErr(e instanceof Error?e.message:String(e)); } },[teamId]);
+  useEffect(()=>{ void load(); },[load]);
+  async function act(id:string, action:'approve'|'reject'){ try{ await apiPost(`/api/teams/${teamId}/join-requests/${id}/${action}`,{}); await load(); await onDone(); }catch(e){ setErr(e instanceof Error?e.message:String(e)); } }
+  if (err) return <p className="text-[12px] text-bad">{err}</p>;
+  if (items.length===0) return <p className="text-[13px] text-text-dim">No pending join requests.</p>;
+  return <ul className="space-y-2">{items.map(r=>(<li key={r.id} className="flex items-center gap-3 border border-line rounded-[10px] px-3 py-2 text-[13px]"><span className="flex-1 truncate">{r.username}</span><Btn variant="primary" onClick={()=>void act(r.id,'approve')}>Approve</Btn><Btn onClick={()=>void act(r.id,'reject')}>Reject</Btn></li>))}</ul>;
+}
 
 export default function TeamsPage() {
   const [teams, setTeams] = useState<TeamRecord[]>([]);
@@ -130,6 +142,11 @@ export default function TeamsPage() {
             <Input placeholder="Team name" value={name} onChange={(e) => setName(e.target.value)} />
             <Input placeholder="Description (optional)" value={description} onChange={(e) => setDescription(e.target.value)} />
             <Btn variant="primary" onClick={() => void createTeam()} disabled={busy || !name.trim()}><Plus size={14} /> Create team</Btn>
+            <div className="pt-3 border-t border-line mt-3 space-y-2">
+              <p className="text-[13px] font-medium">Request to join a team</p>
+              <Input id="join-team-id" placeholder="Team ID" />
+              <Btn onClick={async()=>{ const tid=(document.getElementById('join-team-id') as HTMLInputElement)?.value.trim(); if(!tid) return; setBusy(true); setError(null); try{ await apiPost(`/api/teams/${tid}/join-requests`,{}); setNotice('Join request sent (owner/admin must approve).'); }catch(e){ setError(e instanceof Error?e.message:String(e)); } finally{ setBusy(false);} }} disabled={busy}>Request join</Btn>
+            </div>
           </div>
           <div className="mt-4 border-t border-line pt-3 space-y-1">
             {teams.length === 0 ? <EmptyState title="No teams yet" hint="Create a team to collaborate." /> : teams.map((t) => (
@@ -167,6 +184,13 @@ export default function TeamsPage() {
                     ))}
                   </div>
                 </div>
+
+                {canManage ? (
+                  <div>
+                    <p className="text-[13px] font-medium mb-2">Pending join requests</p>
+                    <JoinRequests teamId={selected} onDone={async()=>{ await load(); await loadDetail(selected); }} />
+                  </div>
+                ) : null}
 
                 <div>
                   <p className="text-[13px] font-medium mb-2 flex items-center gap-2"><UserPlus size={14}/> Invite member</p>
