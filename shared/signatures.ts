@@ -209,16 +209,18 @@ export async function verifySignaturePackage(
   }
 
   // 1. Recompute the hash comparison (caller supplies the *real* hash).
-  const hashMatches = pkg.video.sha256.toLowerCase() === actual.sha256.toLowerCase();
+  const actualHash = String(actual?.sha256 ?? "").toLowerCase();
+  const actualSize = Number(actual?.size ?? -1);
+  const hashMatches = pkg.video.sha256.toLowerCase() === actualHash;
   add("Video hash recomputed", hashMatches, hashMatches
     ? `SHA-256 matches the package (${actual.sha256.slice(0, 16)}…).`
     : `Package claims ${pkg.video.sha256.slice(0, 16)}… but the file hashes to ${actual.sha256.slice(0, 16)}….`);
   if (!hashMatches) return fail("Video has been modified since it was signed (hash mismatch).");
 
-  const sizeMatches = pkg.video.size === actual.size;
+  const sizeMatches = pkg.video.size === actualSize;
   add("Video size", sizeMatches, sizeMatches
-    ? `${actual.size} bytes match the package.`
-    : `Package says ${pkg.video.size} bytes, file is ${actual.size} bytes.`);
+    ? `${actualSize} bytes match the package.`
+    : `Package says ${pkg.video.size} bytes, file is ${actualSize} bytes.`);
   if (!sizeMatches) return fail("Video size does not match the signed package.");
 
   // 2. Parse the carried certificate and bind its fingerprints to the payload.
