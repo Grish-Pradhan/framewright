@@ -53,6 +53,7 @@ import { labRouter } from "./routes/lab";
 import { teamsRouter } from "./routes/teams";
 import { invitationsRouter } from "./routes/invitations";
 import { shareLinksRouter } from "./routes/shareLinks";
+import { resourcePermissionsRouter } from "./routes/resourcePermissions";
 
 export function createApp(): express.Express {
   initConfig();
@@ -145,6 +146,7 @@ export function createApp(): express.Express {
   api.use("/teams", teamsRouter);
   api.use("/invitations", invitationsRouter);
   api.use("/share-links", shareLinksRouter);
+  api.use("/resources", resourcePermissionsRouter);
 
   // Lightweight health probe (also used by the dev proxy sanity check).
   api.get("/health", (_req, res) => {

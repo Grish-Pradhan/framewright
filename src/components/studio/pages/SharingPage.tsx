@@ -9,9 +9,9 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, FileCheck2, LockOpen, ShieldCheck, Trash2, Upload } from "lucide-react";
+import { Download, FileCheck2, Link2, LockOpen, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { useAppView } from "../../../lib/security/appView";
-import { apiDelete, apiDownload, apiGet, apiUpload, ApiError } from "../../../lib/security/api";
+import { apiDelete, apiDownload, apiGet, apiPost, apiUpload, ApiError } from "../../../lib/security/api";
 import type { EncryptedVideoRecord, SignedVideoRecord } from "../../../../shared/types";
 import {
   Badge,
@@ -20,6 +20,7 @@ import {
   EmptyState,
   Fingerprint,
   FilePicker,
+  Input,
   Notice,
   PageHeader,
   Spinner,
@@ -276,6 +277,35 @@ export default function SharingPage() {
             ))}
           </ul>
         )}
+      </Card>
+
+            <Card title="Share / permissions (owner)">
+        <p className="text-[13px] text-text-dim mb-3">Grant a specific user access to a resource you own, or create an expiring share link.</p>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <div className="space-y-2">
+            <select id="perm-resource-type" className="w-full bg-canvas/40 border border-line-strong rounded-[10px] px-3.5 h-[42px] text-[14px] text-text">
+              <option value="signed_video">Signed video</option>
+              <option value="encrypted_video">Encrypted package</option>
+            </select>
+            <Input id="perm-resource-id" placeholder="Resource ID" />
+            <Input id="perm-username" placeholder="Username to grant" />
+            <select id="perm-type" className="w-full bg-canvas/40 border border-line-strong rounded-[10px] px-3.5 h-[42px] text-[14px] text-text">
+              <option value="view">view</option>
+              <option value="download">download</option>
+              <option value="verify">verify</option>
+            </select>
+            <Btn variant="primary" onClick={async()=>{ try{ const rt=(document.getElementById('perm-resource-type') as HTMLSelectElement).value; const rid=(document.getElementById('perm-resource-id') as HTMLInputElement).value.trim(); const username=(document.getElementById('perm-username') as HTMLInputElement).value.trim(); const permissionType=(document.getElementById('perm-type') as HTMLSelectElement).value; await apiPost(`/api/resources/${rt}/${rid}/permissions`, { username, permissionType }); alert('Permission granted.'); } catch(e){ alert(e instanceof Error?e.message:String(e)); } }}>Grant permission</Btn>
+          </div>
+          <div className="space-y-2">
+            <select id="link-resource-type" className="w-full bg-canvas/40 border border-line-strong rounded-[10px] px-3.5 h-[42px] text-[14px] text-text">
+              <option value="signed_video">Signed package (.fwsig)</option>
+              <option value="encrypted_video">Encrypted package (.fwenc)</option>
+            </select>
+            <Input id="link-resource-id" placeholder="Resource ID" />
+            <Btn onClick={async()=>{ try{ const rt=(document.getElementById('link-resource-type') as HTMLSelectElement).value; const rid=(document.getElementById('link-resource-id') as HTMLInputElement).value.trim(); const res=await apiPost<{shareLink:{url:string}}>(`/api/share-links`, { resourceType:rt, resourceId:rid, permission:'download', expiresInHours:24 }); await navigator.clipboard?.writeText(res.shareLink.url).catch(()=>{}); alert('Share link (24h): '+res.shareLink.url); } catch(e){ alert(e instanceof Error?e.message:String(e)); } }}><Link2 size={14}/> Create 24h share link</Btn>
+            <p className="text-[12px] text-text-dim">Recipients still need matching keys/certificates to decrypt/verify. Removing a member revokes future app access, not files already downloaded.</p>
+          </div>
+        </div>
       </Card>
 
       <Notice tone="info">
