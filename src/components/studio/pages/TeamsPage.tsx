@@ -162,7 +162,14 @@ export default function TeamsPage() {
           <Card title="Team workspace" action={detail ? <Badge tone="info">{detail.role}</Badge> : undefined}>
             {!detail ? <EmptyState title="Select a team" hint="Choose a team to manage members and resources." /> : (
               <div className="space-y-5">
-                <div><p className="text-[18px] font-semibold">{detail.name}</p>{detail.description ? <p className="text-[14px] text-text-dim mt-1">{detail.description}</p> : null}</div>
+                <div>
+                  <p className="text-[18px] font-semibold">{detail.name}</p>
+                  {detail.description ? <p className="text-[14px] text-text-dim mt-1">{detail.description}</p> : null}
+                  <div className="mt-2 flex items-center gap-2 text-[12px] text-text-dim">
+                    <span className="font-mono truncate">Team ID: {detail.id}</span>
+                    <Btn onClick={async()=>{ try{ await navigator.clipboard.writeText(detail.id); setNotice('Team ID copied.'); }catch{ setError('Could not copy Team ID.'); } }}>Copy ID</Btn>
+                  </div>
+                </div>
 
                 <div>
                   <p className="text-[13px] font-medium mb-2 flex items-center gap-2"><Users size={14}/> Members</p>
