@@ -60,13 +60,14 @@ prompt when signed out).
 | **Secure Vault** | At-a-glance overview of keys, certificates, signed and received videos |
 | **Key Management** | Generate ECDSA P-256 + RSA-OAEP-3072 pairs in the browser; non-extractable vault storage; PBKDF2+AES-256-GCM encrypted backups; import/restore |
 | **Certificate Manager** | Local CA: issue, validate, expire, revoke, trust anchors, external import; self-signed vs local-CA vs external clearly distinguished |
-| **Sign Video** | SHA-256 → ECDSA → `.fwsig` package; server re-hashes and re-verifies before storing |
+| **Sign Video** | SHA-256 + ECDSA P-256 + `.fwsig` package; server re-hashes and re-verifies before storing |
 | **Verify Video** | Independent double verification (browser + server PKI/replay checks) against the *actual* file you provide |
-| **Encrypt Video** | Hybrid encryption: fresh AES-256 key per package, RSA-OAEP wrap, sender-signed manifest |
+| **Encrypt Video** | Hybrid encryption: fresh AES-256-GCM key per package, RSA-OAEP-3072 wrap, sender-signed manifest |
 | **Decrypt Video** | Authenticated decryption with the browser-held private key; refuses wrong-key packages; re-hashes plaintext |
-| **Secure Sharing** | Offline file-based exchange of videos + `.fwsig` / `.fwenc` packages |
-| **Secure Channel** | Forward-secret messaging: ephemeral ECDH → HKDF-SHA-256 → AES-256-GCM, both handshake messages signed |
-| **Security Lab** | 13 attack simulations executed against the live code — video tampering, wrong key, tampered ciphertext, unauthorized decryption, expired/revoked certs, package substitution, replay, MITM, forward secrecy, channel replay, authorization boundaries, trust-anchor distinction |
+| **Secure Sharing** | File-based exchange of videos + `.fwsig` / `.fwenc` packages, per-user permissions, expiring share links, and copyable resource IDs |
+| **Secure Channel** | Forward-secret messaging: ephemeral ECDH + HKDF-SHA-256 + AES-256-GCM, both handshake messages signed |
+| **Teams** | Create teams, invite/request to join, owner/admin approval, role management (owner/admin/editor/viewer), team-shared resources, and team audit log |
+| **Security Lab** | 13 attack simulations executed against the live code (tampering, wrong key, MITM, replay, revocation, authorization boundaries, etc.) |
 | **Security Activity** | Server-written audit log of every security-relevant event |
 
 Authentication is real: registration with scrypt password hashing, opaque
@@ -172,6 +173,8 @@ Open that URL from the other computer's browser. Make sure Windows Firewall allo
 - Dev mode: `npm run dev` also binds Vite to `0.0.0.0` (use the printed Network URL).
 - To restrict to this machine only: set `FRAMEWRIGHT_HOST=127.0.0.1`.
 
+> **Note (Web Crypto):** plain HTTP works on `localhost`, but `crypto.subtle` is not available on non-localhost LAN IPs in browsers. For other devices, use HTTPS (Cloudflare Tunnel/Caddy/TLS) or test from `http://localhost` on the host machine.
+
 ## Windows install & quick start
 
 **Prerequisites:** Node.js **26+** (`node -v`), npm 11+, Windows 10/11
@@ -219,47 +222,47 @@ are generated on first run into the app-data directory.
 | --- | --- |
 | `npm install` | Installs frontend + backend dependencies |
 | `npm run setup` | `install` + `db:migrate` + `ca:init` |
-| `npm run dev` | API (`127.0.0.1:4321`) + Vite UI (`localhost:5173`) together |
-| `npm run server` | API only |
+| `npm run dev` | API (`0.0.0.0:4321`) + Vite UI (`localhost:5173`) together |
+| `npm run server` | Build + run API only |
 | `npm run dev:ui` | Frontend only (expects the API on 4321) |
-
-### Deploy for global sharing
-
-By default the API binds to `127.0.0.1` (local-only). To make the same
-Framewright instance reachable to other users (global sharing on one deployed
-server):
-
-```bash
-npm run build
-set FRAMEWRIGHT_HOST=0.0.0.0
-set FRAMEWRIGHT_PORT=4321
-set FRAMEWRIGHT_PUBLIC_ORIGIN=https://your-domain.example
-set FRAMEWRIGHT_ALLOWED_ORIGINS=https://your-domain.example
-set FRAMEWRIGHT_TRUST_PROXY=true
-set FRAMEWRIGHT_SECURE_COOKIES=true
-npm --prefix server run start
-```
-
-The server serves the built frontend (`dist/`) and the API from the same origin.
-Put it behind HTTPS (Caddy/Nginx/cloud reverse proxy). Users register on that
-instance, exchange/import certificates, and share encrypted `.fwenc` packages or
-signed `.fwsig` records through the normal Secure Studio flows.
-
-**Security note:** this makes the app network-accessible. Use HTTPS, strong
-passwords, a trusted host, and keep the local CA/data directory private. Private
-keys still remain non-extractable in each user's browser; the server stores
-accounts, public certs, audit records, and encrypted package files.
 | `npm run db:migrate` | Creates/updates the SQLite schema |
 | `npm run ca:init` | Creates the local certificate authority |
 | `npm run demo:seed` | Creates alice/bob/carol demo identities |
 | `npm run typecheck` | `tsc -b` (frontend) + `tsc --noEmit` (server) |
 | `npm run build` | Production build to `dist/` |
-| `npm run test` / `test:security` | Full security test suite (30 tests) |
+| `npm run test` / `test:security` | Full security test suite |
 | `npm run lint` | oxlint |
 
-All scripts are plain npm — they work in PowerShell, cmd and bash.
+### Deploy for global sharing
 
----
+To make one Framewright instance reachable to other users (one deployed server):
+
+```bash
+npm run build
+# set env (or use server/.env / systemd env)
+FRAMEWRIGHT_HOST=0.0.0.0
+FRAMEWRIGHT_PORT=4321
+FRAMEWRIGHT_PUBLIC_ORIGIN=https://your-domain.example
+FRAMEWRIGHT_ALLOWED_ORIGINS=https://your-domain.example
+FRAMEWRIGHT_TRUST_PROXY=true
+FRAMEWRIGHT_SECURE_COOKIES=true
+npm --prefix server run start
+```
+
+The server serves the built frontend (`dist/`) and the API from the same origin.
+Put it behind HTTPS (Caddy/Nginx/Cloudflare Tunnel/reverse proxy). For a Raspberry Pi/home server, Cloudflare Tunnel is a simple way to get a fixed HTTPS domain.
+
+Users register on that instance, issue/import certificates, and share encrypted `.fwenc` packages or signed `.fwsig` records through the normal Secure Studio flows.
+
+**Security note:** this makes the app network-accessible. Use HTTPS, strong passwords, a trusted host, and keep the local CA/data directory private. Private keys still remain non-extractable in each user's browser; the server stores accounts, public certs, audit records, and encrypted package files.
+
+### Sharing & teams (how it works)
+
+- **Verify (not secret):** share the original video + `.fwsig`. Anyone with the files can verify; no private key needed.
+- **Encrypted (confidential):** sender encrypts for the recipient’s **encryption certificate** and shares the `.fwenc`. Only the intended recipient’s private key (in their browser vault) can decrypt.
+- **Teams:** users can create teams, invite by username, or request to join by Team ID (owner/admin approves). Owners can manage roles/permissions. Team-shared resources can be downloaded from the platform.
+- **Share links:** owners can create expiring download links for signed/encrypted packages.
+- **Important:** removing a member revokes future app access, but cannot recall files already downloaded/decrypted.
 
 ## Testing
 
