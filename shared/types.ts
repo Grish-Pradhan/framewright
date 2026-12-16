@@ -240,3 +240,93 @@ export interface LabRunResult {
   failed: number;
   simulations: LabSimulation[];
 }
+
+
+export type TeamRole = "owner" | "admin" | "editor" | "viewer";
+export type TeamMemberStatus = "active" | "removed";
+export type TeamInvitationStatus = "pending" | "accepted" | "rejected" | "cancelled" | "expired";
+export type ResourceType = "signed_video" | "encrypted_video" | "project";
+export type FileVisibility = "private" | "team" | "selected" | "public_verification";
+export type FilePermissionType = "view" | "download" | "verify" | "edit";
+
+export interface TeamRecord {
+  id: string;
+  name: string;
+  description: string;
+  logoPath?: string | null;
+  ownerId: string;
+  createdAt: number;
+  updatedAt: number;
+  role?: TeamRole;
+}
+
+export interface TeamMemberRecord {
+  id: string;
+  teamId: string;
+  userId: string;
+  username: string;
+  email?: string;
+  role: TeamRole;
+  status: TeamMemberStatus;
+  joinedAt: number;
+}
+
+export interface TeamInvitationRecord {
+  id: string;
+  teamId: string;
+  teamName: string;
+  invitedUserId: string;
+  invitedUsername?: string;
+  invitedBy: string;
+  invitedByUsername?: string;
+  status: TeamInvitationStatus;
+  expiresAt: number;
+  createdAt: number;
+  respondedAt?: number | null;
+}
+
+export interface TeamFileRecord {
+  id: string;
+  teamId: string;
+  resourceType: ResourceType;
+  resourceId: string;
+  sharedBy: string;
+  sharedByUsername?: string;
+  visibility: FileVisibility;
+  createdAt: number;
+  name?: string;
+}
+
+export interface FilePermissionRecord {
+  id: string;
+  resourceType: ResourceType;
+  resourceId: string;
+  userId: string;
+  username?: string;
+  teamId?: string | null;
+  permissionType: FilePermissionType;
+  grantedBy: string;
+  createdAt: number;
+}
+
+export interface TeamAuditLogRecord {
+  id: string;
+  teamId?: string | null;
+  actorId?: string | null;
+  actorUsername?: string | null;
+  action: string;
+  resourceId?: string | null;
+  metadata?: unknown;
+  createdAt: number;
+}
+
+export interface ShareLinkRecord {
+  id: string;
+  resourceType: "signed_video" | "encrypted_video";
+  resourceId: string;
+  permission: "view" | "download" | "verify";
+  expiresAt: number;
+  revokedAt?: number | null;
+  createdAt: number;
+  url?: string;
+}

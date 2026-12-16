@@ -17,6 +17,7 @@ import {
   PenLine,
   Share2,
   ShieldCheck,
+  Users,
   Vault,
 } from "lucide-react";
 import { useEffect } from "react";
@@ -35,6 +36,7 @@ import SharingPage from "./pages/SharingPage";
 import ChannelPage from "./pages/ChannelPage";
 import LabPage from "./pages/LabPage";
 import ActivityPage from "./pages/ActivityPage";
+import TeamsPage from "./pages/TeamsPage";
 import { Spinner } from "./ui";
 
 interface NavItem {
@@ -54,6 +56,7 @@ const NAV: NavItem[] = [
   { page: "decrypt", label: "Decrypt Video", icon: LockOpen, group: "videos" },
   { page: "sharing", label: "Secure Sharing", icon: Share2, group: "exchange" },
   { page: "channel", label: "Secure Channel", icon: MessagesSquare, group: "exchange" },
+  { page: "teams", label: "Teams", icon: Users, group: "exchange" },
   { page: "lab", label: "Security Lab", icon: FlaskConical, group: "assurance" },
   { page: "activity", label: "Security Activity", icon: Activity, group: "assurance" },
 ];
@@ -76,6 +79,7 @@ const PAGES: Record<StudioPage, () => React.JSX.Element> = {
   decrypt: DecryptPage,
   sharing: SharingPage,
   channel: ChannelPage,
+  teams: TeamsPage,
   lab: LabPage,
   activity: ActivityPage,
 };

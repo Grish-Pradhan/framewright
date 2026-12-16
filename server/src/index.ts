@@ -50,6 +50,9 @@ import { recipientsRouter } from "./routes/recipients";
 import { dashboardRouter, auditRouter } from "./routes/dashboard";
 import { projectsRouter } from "./routes/projects";
 import { labRouter } from "./routes/lab";
+import { teamsRouter } from "./routes/teams";
+import { invitationsRouter } from "./routes/invitations";
+import { shareLinksRouter } from "./routes/shareLinks";
 
 export function createApp(): express.Express {
   initConfig();
@@ -139,6 +142,9 @@ export function createApp(): express.Express {
   api.use("/audit", auditRouter);
   api.use("/projects", projectsRouter);
   api.use("/lab", labRouter);
+  api.use("/teams", teamsRouter);
+  api.use("/invitations", invitationsRouter);
+  api.use("/share-links", shareLinksRouter);
 
   // Lightweight health probe (also used by the dev proxy sanity check).
   api.get("/health", (_req, res) => {

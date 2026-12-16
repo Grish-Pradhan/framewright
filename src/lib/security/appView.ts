@@ -22,6 +22,7 @@ export type StudioPage =
   | "decrypt"
   | "sharing"
   | "channel"
+  | "teams"
   | "lab"
   | "activity";
 
