@@ -178,13 +178,16 @@ export default function TeamsPage() {
                       <div key={m.id} className="flex items-center gap-3 px-3 py-2.5 text-[13px]">
                         <div className="min-w-0 flex-1"><p className="truncate">{m.username}</p><p className="text-[12px] text-text-dim">{m.email}</p></div>
                         <Badge tone={m.role === "owner" ? "warn" : "neutral"}>{m.role}</Badge>
-                        {canManage && m.role !== 'owner' ? (
-                          <select className="bg-canvas/40 border border-line-strong rounded-[8px] px-2 h-8 text-[12px]" value={m.role} onChange={(e)=>void changeRole(m.userId, e.target.value)}>
-                            <option value="viewer">viewer</option>
-                            <option value="editor">editor</option>
-                            <option value="admin">admin</option>
-                            {myRole === 'owner' ? <option value="owner">transfer owner</option> : null}
-                          </select>
+                        {myRole === 'owner' && m.role !== 'owner' ? (
+                          <label className="flex items-center gap-2 text-[12px] text-text-dim">
+                            <span>Permission/role</span>
+                            <select className="bg-canvas/40 border border-line-strong rounded-[8px] px-2 h-8 text-[12px] text-text" value={m.role} onChange={(e)=>void changeRole(m.userId, e.target.value)}>
+                              <option value="viewer">viewer</option>
+                              <option value="editor">editor</option>
+                              <option value="admin">admin</option>
+                              <option value="owner">transfer owner</option>
+                            </select>
+                          </label>
                         ) : null}
                         {m.role !== "owner" ? <Btn onClick={() => void removeMember(m.userId)} title="Remove / leave"><Trash2 size={13}/></Btn> : null}
                       </div>
