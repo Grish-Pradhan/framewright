@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, Link2, Plus, RefreshCw, Shield, Trash2, UserPlus, Users, X } from "lucide-react";
-import { apiDelete, apiGet, apiPost } from "../../../lib/security/api";
+import { apiDelete, apiDownload, apiGet, apiPost } from "../../../lib/security/api";
 import { Badge, Btn, Card, EmptyState, Input, Notice, PageHeader, Spinner } from "../ui";
 import type { TeamInvitationRecord, TeamMemberRecord, TeamRecord } from "../../../../shared/types";
 
@@ -227,8 +227,15 @@ export default function TeamsPage() {
                     <div className="border border-line rounded-[10px] divide-y divide-line overflow-hidden">
                       {files.map(f => (
                         <div key={f.id} className="flex items-center gap-3 px-3 py-2.5 text-[13px]">
-                          <div className="min-w-0 flex-1"><p className="truncate">{f.name || f.resourceId}</p><p className="text-[12px] text-text-dim">{f.resourceType} · by {f.sharedByUsername}</p></div>
+                          <div className="min-w-0 flex-1"><p className="truncate">{f.name || f.resourceId}</p><p className="text-[12px] text-text-dim">{f.resourceType} · by {f.sharedByUsername} · <span className="font-mono">{f.resourceId}</span></p></div>
                           <Badge tone="neutral">{f.visibility}</Badge>
+                          {f.resourceType === 'encrypted_video' ? <Btn onClick={() => void apiDownload(`/api/encrypted-videos/${f.resourceId}/package`, `${f.name || f.resourceId}.fwenc`)}>Download</Btn> : null}
+                          {f.resourceType === 'signed_video' ? (
+                            <>
+                              <Btn onClick={() => void apiDownload(`/api/signed-videos/${f.resourceId}/video`, f.name || 'signed-video')}>Video</Btn>
+                              <Btn onClick={() => void apiDownload(`/api/signed-videos/${f.resourceId}/signature`, `${f.name || 'signed-video'}.fwsig`)}>.fwsig</Btn>
+                            </>
+                          ) : null}
                           {canManage ? <Btn onClick={() => void unshare(f.id)}><Trash2 size={13}/></Btn> : null}
                         </div>
                       ))}

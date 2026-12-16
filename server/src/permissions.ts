@@ -35,7 +35,7 @@ export function hasPermission(userId: string, resourceType: ResourceType, resour
   if (team.visibility === "team" || team.visibility === "selected") {
     if (permission === "view") return true;
     if (permission === "verify") return true;
-    if (permission === "download") return team.role !== "viewer" ? true : hasExplicit(userId, resourceType, resourceId, "download");
+    if (permission === "download") return true; // team-shared resources are downloadable by team members
     if (permission === "edit") return ["owner","admin","editor"].includes(team.role);
   }
   if (team.visibility === "public_verification" && permission === "verify") return true;
