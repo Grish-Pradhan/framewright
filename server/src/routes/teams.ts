@@ -204,7 +204,7 @@ teamsRouter.get("/:teamId/files", (req, res, next) => {
   try {
     requireMember(req.params.teamId, req.user!.id);
     const rows = all<any>(`SELECT tf.*, u.username as shared_by_username,
-      COALESCE(sv.original_filename, ev.original_filename, pr.name) as name
+      COALESCE(sv.original_filename, ev.original_filename, pr.project_name) as name
       FROM team_files tf
       JOIN users u ON u.id=tf.shared_by
       LEFT JOIN signed_videos sv ON tf.resource_type='signed_video' AND sv.id=tf.resource_id
