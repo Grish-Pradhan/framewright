@@ -10,6 +10,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../middleware/auth";
+import { assertPermission } from "../permissions";
+import { get } from "../db";
 import { upload } from "../middleware/upload";
 import { badRequest } from "../errors";
 import {
@@ -109,7 +111,8 @@ encryptedVideosRouter.get("/:id", async (req, res, next) => {
 /** `GET /api/encrypted-videos/:id/package` — download the `.fwenc` file. */
 encryptedVideosRouter.get("/:id/package", (req, res, next) => {
   try {
-    const row = getAccessibleEncryptedVideo(req.params.id, req.user!.id);
+    assertPermission(req.user!.id, "encrypted_video", req.params.id, "download");
+    const row = get<any>(`SELECT * FROM encrypted_videos WHERE id=?`, [req.params.id]);
     const { stream, name } = encryptedPackageStream(row);
     res.setHeader("Content-Type", "application/octet-stream");
     res.setHeader("Content-Disposition", `attachment; filename="${name}"`);

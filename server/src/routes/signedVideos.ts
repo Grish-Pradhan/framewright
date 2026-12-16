@@ -3,10 +3,12 @@
  * and perform standalone verification against an uploaded file.
  */
 
+import { all, get } from "../db";
 import { Router } from "express";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { requireAuth } from "../middleware/auth";
+import { assertPermission } from "../permissions";
 import { upload } from "../middleware/upload";
 import { badRequest, notFound } from "../errors";
 import {
@@ -18,7 +20,6 @@ import {
   toSignedRecord,
   verifySignedVideo,
 } from "../services/signedVideos";
-import { get, all } from "../db";
 import { PATHS } from "../config";
 import type { SignatureVerificationResult } from "../../../shared/types";
 
@@ -143,7 +144,8 @@ signedVideosRouter.get("/history", (req, res, next) => {
 /** `GET /api/signed-videos/:id` — one record. */
 signedVideosRouter.get("/:id", (req, res, next) => {
   try {
-    const row = getOwnedSignedVideo(req.params.id, req.user!.id);
+    assertPermission(req.user!.id, "signed_video", req.params.id, "view");
+    const row = get<any>(`SELECT * FROM signed_videos WHERE id=?`, [req.params.id]);
     res.json({ signedVideo: toSignedRecord(row) });
   } catch (error) {
     next(error);
@@ -153,7 +155,8 @@ signedVideosRouter.get("/:id", (req, res, next) => {
 /** `GET /api/signed-videos/:id/video` — stream the stored video (owner only). */
 signedVideosRouter.get("/:id/video", (req, res, next) => {
   try {
-    const row = getOwnedSignedVideo(req.params.id, req.user!.id);
+    assertPermission(req.user!.id, "signed_video", req.params.id, "download");
+    const row = get<any>(`SELECT * FROM signed_videos WHERE id=?`, [req.params.id]);
     const { stream, name } = signedVideoStream(row, "video");
     res.setHeader("Content-Type", "application/octet-stream");
     res.setHeader("Content-Disposition", `attachment; filename="${name}"`);
@@ -168,7 +171,8 @@ signedVideosRouter.get("/:id/video", (req, res, next) => {
 /** `GET /api/signed-videos/:id/signature` — download the `.fwsig` package. */
 signedVideosRouter.get("/:id/signature", (req, res, next) => {
   try {
-    const row = getOwnedSignedVideo(req.params.id, req.user!.id);
+    assertPermission(req.user!.id, "signed_video", req.params.id, "verify");
+    const row = get<any>(`SELECT * FROM signed_videos WHERE id=?`, [req.params.id]);
     const { stream, name } = signedVideoStream(row, "signature");
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Content-Disposition", `attachment; filename="${name}"`);
