@@ -204,6 +204,7 @@ export default function SharingPage() {
                       {formatBytes(entry.fileSize)} · signed {formatTime(entry.signedAt)} · package{" "}
                       <Fingerprint value={entry.packageId} bytes={8} />
                     </p>
+                    <p className="text-[11px] text-text-dim font-mono">ID: {entry.id} <button type="button" className="underline ml-1" onClick={() => void navigator.clipboard.writeText(entry.id)}>copy</button></p>
                   </div>
                   <Btn onClick={() => void apiDownload(`/api/signed-videos/${entry.id}/video`, entry.originalFilename)} title="Download video">
                     <Download size={12} /> Video
@@ -237,6 +238,7 @@ export default function SharingPage() {
                       {formatBytes(entry.fileSize)} · {formatTime(entry.createdAt)} · {shortId(entry.packageId)} ·{" "}
                       {entry.status}
                     </p>
+                    <p className="text-[11px] text-text-dim font-mono">ID: {entry.id} <button type="button" className="underline ml-1" onClick={() => void navigator.clipboard.writeText(entry.id)}>copy</button></p>
                   </div>
                   <Btn onClick={() => void apiDownload(`/api/encrypted-videos/${entry.id}/package`, `${entry.packageId}.fwenc`)} title="Download package">
                     <Download size={12} /> .fwenc
@@ -266,6 +268,7 @@ export default function SharingPage() {
                     {formatBytes(entry.fileSize)} · {formatTime(entry.createdAt)} ·{" "}
                     <Badge tone={entry.status === "decrypted" ? "ok" : "neutral"}>{entry.status}</Badge>
                   </p>
+                  <p className="text-[11px] text-text-dim font-mono">ID: {entry.id} <button type="button" className="underline ml-1" onClick={() => void navigator.clipboard.writeText(entry.id)}>copy</button></p>
                 </div>
                 <Btn onClick={() => void apiDownload(`/api/encrypted-videos/${entry.id}/package`, `${entry.packageId}.fwenc`)} title="Download package">
                   <Download size={12} /> .fwenc
